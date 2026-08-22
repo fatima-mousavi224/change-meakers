@@ -23,6 +23,20 @@ export type ProgramCategory = {
 
 export const PROGRAMS_BASE_PATH = "/programs";
 
+/** Paths that belong under the Programs section in site navigation. */
+export const PROGRAM_NAV_PATHS = [
+  PROGRAMS_BASE_PATH,
+  "/girls-education",
+  "/advocacy",
+  "/current-programs",
+] as const;
+
+export function isProgramNavPath(pathname: string): boolean {
+  return PROGRAM_NAV_PATHS.some(
+    (path) => pathname === path || pathname.startsWith(`${path}/`),
+  );
+}
+
 export function getProgramCategoryHref(id: ProgramCategoryId): string {
   if (id === "youth-empowerment") {
     return PROGRAMS_BASE_PATH;

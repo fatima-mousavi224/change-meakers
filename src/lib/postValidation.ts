@@ -30,6 +30,7 @@ export const postWriteSchema = z
     categoryId: z.string().min(1, "Category is required"),
     postDate: z.string().min(1, "Post date is required"),
     showInHome: z.boolean().optional(),
+    published: z.boolean().optional(),
     authorImage: z.object({
       image: z.string().min(1, "Card image is required"),
     }),

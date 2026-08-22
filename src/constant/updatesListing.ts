@@ -4,6 +4,7 @@ export const UPDATE_CATEGORIES = [
   "Girls' Education",
   "Advocacy",
   "Organization News",
+  "Articles",
   "Stories",
   "Other",
 ] as const;

@@ -1,7 +1,7 @@
 import { compressImageForApiFallback } from "./compressImageClient";
 import { uploadImageViaApi } from "./uploadImageViaApi";
 
-/** Upload an admin image through /api/upload (Vercel Blob in production). */
+/** Admin uploads go to /api/upload → Vercel Blob on the owner production project. */
 export async function uploadCardImage(
   file: File,
   folder = "card-images"

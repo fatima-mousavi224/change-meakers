@@ -12,7 +12,7 @@ export const FOOTER_NAV_LINKS = [
 export const FOOTER_MOBILE_NAV_LINKS = [
   { label: "Home", href: "/" },
   { label: "About", href: "/about" },
-  { label: "Program", href: "/programs" },
+  { label: "Programs", href: "/programs" },
   { label: "Opportunities", href: "/opportunities" },
   { label: "Updates", href: "/updates" },
   { label: "Contact", href: "/contact" },

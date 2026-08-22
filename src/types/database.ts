@@ -34,6 +34,7 @@ export type Post = {
   postImages: PostImage[];
   postDate: Date | null;
   showInHome: boolean;
+  published: boolean;
   createdAt: Date;
   updatedAt: Date;
 };

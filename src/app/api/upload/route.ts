@@ -26,7 +26,7 @@ export async function POST(request: Request) {
 
     if (message.includes("Cannot use public access on a private store")) {
       message =
-        "Your Vercel Blob store is private, but this site needs a public store for member and content images. In Vercel → Storage, create a new Blob store with Public access, connect it to this project, redeploy, then try again.";
+        "The Blob store must be Public so site images load for everyone. In the owner Vercel account: Storage → create a Public Blob store → connect to the cmworld.org project → redeploy.";
     }
 
     return NextResponse.json({ error: message }, { status: 500 });

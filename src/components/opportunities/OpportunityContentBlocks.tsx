@@ -1,20 +1,22 @@
+import ContentBlockImage from "@/components/common/ContentBlockImage";
+import ContentImageSlider from "@/components/common/ContentImageSlider";
 import type { OpportunityContentBlock } from "@/constant/opportunityContentBlocks";
+import { textBlockBodyToHtml } from "@/constant/opportunityContentBlocks";
 import { getVideoEmbedUrl } from "@/utilities/getVideoEmbedUrl";
-import Image from "next/image";
 
 type OpportunityContentBlocksProps = {
   blocks: OpportunityContentBlock[];
 };
 
-function isRemoteImage(src: string) {
-  return src.startsWith("http");
-}
+const RICH_TEXT_CLASS =
+  "content-rich-text font-plusJakartaSans text-[16px] leading-[28px] text-[#252525] sm:text-[17px] sm:leading-[30px] [&_p]:mb-4 [&_p:last-child]:mb-0 [&_a]:font-medium [&_a]:text-primary-50 [&_a]:underline [&_a]:underline-offset-2 hover:[&_a]:text-primary-100 [&_ul]:mb-4 [&_ul]:list-disc [&_ul]:pl-6 [&_ol]:mb-4 [&_ol]:list-decimal [&_ol]:pl-6 [&_strong]:font-semibold [&_em]:italic";
 
 function TextBlock({ body }: { body: string }) {
   return (
-    <p className="font-plusJakartaSans text-[16px] leading-[28px] text-[#252525] sm:text-[17px] sm:leading-[30px]">
-      {body}
-    </p>
+    <div
+      className={RICH_TEXT_CLASS}
+      dangerouslySetInnerHTML={{ __html: textBlockBodyToHtml(body) }}
+    />
   );
 }
 
@@ -25,25 +27,7 @@ function ImageBlock({
   src: string;
   caption?: string;
 }) {
-  return (
-    <figure className="w-full">
-      <div className="relative aspect-[16/9] w-full min-h-[240px] overflow-hidden rounded-[20px] bg-[#F2F4F7] sm:min-h-[360px] lg:min-h-[480px]">
-        <Image
-          src={src}
-          alt={caption ?? "Opportunity image"}
-          fill
-          className="object-cover"
-          sizes="(max-width: 768px) 100vw, (max-width: 1280px) 90vw, 1200px"
-          unoptimized={isRemoteImage(src) || src.startsWith("/")}
-        />
-      </div>
-      {caption ? (
-        <figcaption className="mt-3 font-plusJakartaSans text-[13px] leading-relaxed text-[#667085] sm:text-[14px]">
-          {caption}
-        </figcaption>
-      ) : null}
-    </figure>
-  );
+  return <ContentBlockImage src={src} caption={caption} />;
 }
 
 function VideoBlock({
@@ -121,6 +105,14 @@ export default function OpportunityContentBlocks({
               <VideoBlock
                 key={`video-${index}`}
                 url={block.url}
+                caption={block.caption}
+              />
+            );
+          case "slider":
+            return (
+              <ContentImageSlider
+                key={`slider-${index}`}
+                images={block.images}
                 caption={block.caption}
               />
             );

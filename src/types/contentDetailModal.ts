@@ -3,5 +3,8 @@ export type ContentDetailModalContent = {
   image?: string;
   imageAlt?: string;
   imageScale?: "default" | "large";
+  imageContainerClassName?: string;
+  imageClassName?: string;
+  contentSpacingClassName?: string;
   paragraphs: string[];
 };

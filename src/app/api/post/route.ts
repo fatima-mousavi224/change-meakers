@@ -7,6 +7,10 @@ import { assignPublicCode } from "@/lib/contentSlug";
 import prisma from "@/lib/prismaDB";
 
 import { buildCategoryFilter } from "@/lib/updatesListing";
+import {
+  ensureLegacyPostsPublished,
+  publishedPostWhere,
+} from "@/lib/postPublishedFilter";
 
 import { requireAdmin } from "@/utilities/requireAdmin";
 
@@ -77,6 +81,8 @@ export async function POST(request: Request) {
 
         showInHome: Boolean(data.showInHome),
 
+        published: data.published ?? true,
+
         postImages: [],
 
       },
@@ -112,14 +118,19 @@ export async function GET(request: Request) {
     const categoryId = searchParams.get("categoryId");
     const categoryTitle = searchParams.get("categoryTitle");
 
-    const where =
+    const categoryWhere =
       categoryTitle && categoryTitle.trim() !== ""
         ? buildCategoryFilter(categoryTitle)
         : categoryId && categoryId.trim() !== ""
           ? { categoryId }
-          : undefined;
+          : {};
 
+    await ensureLegacyPostsPublished();
 
+    const where = {
+      ...categoryWhere,
+      ...publishedPostWhere,
+    };
 
     const posts = await prisma.post.findMany({
 

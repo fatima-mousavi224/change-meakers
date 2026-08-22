@@ -72,6 +72,15 @@ function getBlobAccess(): "public" | "private" {
   return process.env.BLOB_ACCESS === "private" ? "private" : "public";
 }
 
+/**
+ * Production (owner Vercel project): Blob store connected to the project — no token needed.
+ * Local dev: optional BLOB_READ_WRITE_TOKEN from the owner's store for real uploads.
+ */
+function canUseVercelBlob(): boolean {
+  if (process.env.BLOB_READ_WRITE_TOKEN) return true;
+  return process.env.VERCEL === "1" && Boolean(process.env.BLOB_STORE_ID);
+}
+
 async function saveToBlob(
   optimized: Buffer,
   safeFolder: string,
@@ -111,17 +120,18 @@ export async function saveUploadedImage(
     throw new Error("Invalid file type. Use JPG, PNG, WEBP, or GIF.");
   }
 
-  if (process.env.BLOB_READ_WRITE_TOKEN) {
+  if (canUseVercelBlob()) {
     const optimized = await optimizeImage(file);
     return saveToBlob(optimized, safeFolder, fileName);
   }
 
   if (process.env.VERCEL === "1") {
     throw new Error(
-      "Image upload is not set up yet. In Vercel → your project → Storage → Create Blob store (Public) → Redeploy production, then try again."
+      "Image upload needs a Public Vercel Blob store on this project. In the owner Vercel account: open the cmworld.org project → Storage → Create Blob store (Public) → connect it → redeploy production."
     );
   }
 
+  // Local dev only — production always uses Vercel Blob (see canUseVercelBlob).
   const optimized = await optimizeImage(file);
   return saveToLocalDisk(optimized, safeFolder, fileName);
 }

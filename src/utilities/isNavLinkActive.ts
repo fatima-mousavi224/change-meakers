@@ -1,8 +1,13 @@
 import { isInitiativeDetailPath } from "@/constant/initiatives";
+import { isProgramNavPath } from "@/constant/programTabs";
 
 export function isNavLinkActive(pathname: string, href: string) {
   if (href === "/") {
     return pathname === "/" || isInitiativeDetailPath(pathname);
+  }
+
+  if (href === "/programs") {
+    return isProgramNavPath(pathname);
   }
 
   if (href === "/opportunities") {

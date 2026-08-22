@@ -194,7 +194,7 @@ export default function InitiativeAtAGlanceCard({
 
   const imageContainerClassName = cn(
     "relative mx-auto w-full shrink-0",
-    isSmallImage ? "overflow-visible" : "overflow-hidden",
+    isSmallImage ? "overflow-visible" : isHalfMobile ? "overflow-visible" : "overflow-hidden",
     isImageCard ? "max-w-[290px] lg:max-w-[310px]" : "max-w-[280px]",
     isSmallImage
       ? isHalfMobile
@@ -212,10 +212,16 @@ export default function InitiativeAtAGlanceCard({
   const imageScaleClassName = card.imageClassName
     ? card.imageClassName
     : isSmallImage
-      ? ""
+      ? isHalfMobile
+        ? "scale-[1.35] sm:scale-[1.4] lg:scale-100"
+        : ""
       : isLargeImage
-        ? "scale-[1.08] sm:scale-[1.12] lg:scale-[1.24]"
-        : "scale-[1] sm:scale-[1.02] lg:scale-[1.08]";
+        ? isHalfMobile
+          ? "scale-[1.32] sm:scale-[1.36] lg:scale-[1.24]"
+          : "scale-[1.08] sm:scale-[1.12] lg:scale-[1.24]"
+        : isHalfMobile
+          ? "scale-[1.32] sm:scale-[1.36] lg:scale-[1.08]"
+          : "scale-[1] sm:scale-[1.02] lg:scale-[1.08]";
 
   const imageTopSpacingClassName = isSmallImage
     ? "mt-5 sm:mt-6 lg:mt-8"

@@ -134,6 +134,12 @@ export async function PATCH(request: Request, { params }: RouteContext) {
 
     }
 
+    if (data.published !== undefined) {
+
+      updateData.published = Boolean(data.published);
+
+    }
+
     if (data.authorImage !== undefined) updateData.authorImage = data.authorImage;
 
     if (data.postDate) {
