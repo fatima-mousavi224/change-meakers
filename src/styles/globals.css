@@ -347,6 +347,57 @@ body::-webkit-scrollbar {
   --tw-ring-color: rgb(19, 76, 131 / var(--tw-ring-opacity));
 }
 
+/* Content block editor — keep Quill focus ring inside the text area only */
+.content-block-quill {
+  overflow: visible;
+  border-radius: 8px;
+}
+
+.content-block-quill .ql-editor a {
+  color: #134c83;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+.content-block-quill .ql-tooltip {
+  display: none !important;
+}
+
+.content-block-quill .quill {
+  height: auto !important;
+  border: none !important;
+  outline: none !important;
+  box-shadow: none !important;
+}
+
+.content-block-quill .quill:focus,
+.content-block-quill .quill:focus-within {
+  border: none !important;
+  outline: none !important;
+  box-shadow: none !important;
+}
+
+.content-block-quill .ql-toolbar {
+  border-top-left-radius: 6px;
+  border-top-right-radius: 6px;
+  background: #fff;
+}
+
+.content-block-quill .ql-container {
+  min-height: 140px;
+  border-bottom-left-radius: 6px;
+  border-bottom-right-radius: 6px;
+  background: #fff;
+}
+
+.content-block-quill:focus-within .ql-toolbar {
+  border-color: #134c83;
+}
+
+.content-block-quill:focus-within .ql-container {
+  border-color: #134c83;
+}
+
 /* swiper-pagination-bullet swiper-pagination-bullet-active */
 
 .swiper-pagination-bullet{

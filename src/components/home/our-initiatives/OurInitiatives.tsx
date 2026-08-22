@@ -16,6 +16,7 @@ const MOBILE_GAP_PX = 16;
 const DESKTOP_GAP_PX = 20;
 /** Each desktop page advances by 2 cards so the next view overlaps the last 2. */
 const DESKTOP_PAGE_STEP = 2;
+const DESKTOP_DRAG_THRESHOLD_PX = 8;
 
 type OurInitiativesProps = {
   title?: string;
@@ -40,9 +41,16 @@ export default function OurInitiatives({
   const [desktopStepPx, setDesktopStepPx] = useState(0);
   const [desktopCardWidthPx, setDesktopCardWidthPx] = useState(0);
   const [activeCardId, setActiveCardId] = useState<string | null>(null);
+  const [dragOffsetPx, setDragOffsetPx] = useState(0);
+  const [isDraggingDesktop, setIsDraggingDesktop] = useState(false);
   const mobileScrollRef = useRef<HTMLDivElement>(null);
   const desktopViewportRef = useRef<HTMLDivElement>(null);
   const isSyncingScrollRef = useRef(false);
+  const desktopDragRef = useRef({
+    startX: 0,
+    active: false,
+  });
+  const suppressClickRef = useRef(false);
 
   const initiatives = useMemo(() => {
     if (!initiativeIds?.length) {
@@ -181,6 +189,85 @@ export default function OurInitiatives({
     setActiveCardId(null);
   };
 
+  const getDesktopTranslatePx = () => {
+    const maxOffset = Math.max(0, (totalPages - 1) * desktopStepPx);
+    const rawOffset = currentPage * desktopStepPx - dragOffsetPx;
+
+    return Math.max(0, Math.min(maxOffset, rawOffset));
+  };
+
+  const handleDesktopPointerDown = (
+    event: React.PointerEvent<HTMLDivElement>,
+  ) => {
+    if (!useDesktopSlider || event.button !== 0 || desktopStepPx <= 0) return;
+
+    const target = event.target as HTMLElement;
+    if (target.closest("a, button")) return;
+
+    desktopDragRef.current = {
+      startX: event.clientX,
+      active: true,
+    };
+    suppressClickRef.current = false;
+    setIsDraggingDesktop(true);
+    setDragOffsetPx(0);
+    pauseCarousel();
+    event.currentTarget.setPointerCapture(event.pointerId);
+  };
+
+  const handleDesktopPointerMove = (
+    event: React.PointerEvent<HTMLDivElement>,
+  ) => {
+    if (!desktopDragRef.current.active) return;
+
+    const delta = event.clientX - desktopDragRef.current.startX;
+
+    if (Math.abs(delta) > DESKTOP_DRAG_THRESHOLD_PX) {
+      suppressClickRef.current = true;
+      clearActiveCard();
+    }
+
+    setDragOffsetPx(delta);
+  };
+
+  const finishDesktopDrag = (event: React.PointerEvent<HTMLDivElement>) => {
+    if (!desktopDragRef.current.active) return;
+
+    const delta = event.clientX - desktopDragRef.current.startX;
+    const didDrag = suppressClickRef.current;
+
+    desktopDragRef.current.active = false;
+    setIsDraggingDesktop(false);
+
+    if (didDrag && desktopStepPx > 0) {
+      const maxOffset = Math.max(0, (totalPages - 1) * desktopStepPx);
+      const nextOffset = Math.max(
+        0,
+        Math.min(maxOffset, currentPage * desktopStepPx - delta),
+      );
+      const nextPage = Math.round(nextOffset / desktopStepPx);
+
+      setCurrentPage(nextPage);
+    }
+
+    setDragOffsetPx(0);
+    resumeCarousel();
+
+    if (event.currentTarget.hasPointerCapture(event.pointerId)) {
+      event.currentTarget.releasePointerCapture(event.pointerId);
+    }
+  };
+
+  const handleDesktopClickCapture = (
+    event: React.MouseEvent<HTMLDivElement>,
+  ) => {
+    if (!suppressClickRef.current) return;
+
+    event.preventDefault();
+    event.stopPropagation();
+    suppressClickRef.current = false;
+  };
+
   const renderInitiativeCard = (initiative: Initiative, index: number) => (
     <InitiativeCard
       key={initiative.id}
@@ -231,11 +318,21 @@ export default function OurInitiatives({
           <div
             ref={desktopViewportRef}
             className="hidden lg:block w-full overflow-hidden lg:min-h-[390px]"
+            onPointerDown={handleDesktopPointerDown}
+            onPointerMove={handleDesktopPointerMove}
+            onPointerUp={finishDesktopDrag}
+            onPointerCancel={finishDesktopDrag}
+            onClickCapture={handleDesktopClickCapture}
           >
             <div
-              className="flex gap-5 transition-transform duration-500 ease-in-out will-change-transform"
+              className={cn(
+                "flex gap-5 will-change-transform",
+                isDraggingDesktop
+                  ? "transition-none"
+                  : "transition-transform duration-500 ease-in-out",
+              )}
               style={{
-                transform: `translate3d(-${currentPage * desktopStepPx}px, 0, 0)`,
+                transform: `translate3d(-${getDesktopTranslatePx()}px, 0, 0)`,
               }}
             >
               {initiatives.map((initiative, index) => (

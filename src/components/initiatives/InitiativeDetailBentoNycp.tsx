@@ -99,7 +99,7 @@ export default function InitiativeDetailBentoNycp({
           <article
             className={cn(
               BENTO_CARD_CLASS,
-              "col-start-1 row-start-1 min-h-[188px] rounded-[12px] px-2.5 py-3 sm:min-h-[200px] sm:px-3 sm:py-3.5 lg:col-start-auto lg:row-start-auto lg:col-span-2 lg:row-span-2 lg:min-h-0 lg:rounded-[18px] lg:px-5 lg:pb-6 lg:pt-8",
+              "col-start-1 row-start-1 min-h-[200px] rounded-[12px] px-2.5 py-3 sm:min-h-[212px] sm:px-3 sm:py-3.5 lg:col-start-auto lg:row-start-auto lg:col-span-2 lg:row-span-2 lg:min-h-0 lg:rounded-[18px] lg:px-5 lg:pb-6 lg:pt-8",
             )}
           >
             <div className="flex min-h-0 flex-1 flex-col items-center justify-center">
@@ -125,7 +125,7 @@ export default function InitiativeDetailBentoNycp({
           </article>
 
           {/* Group photo */}
-          <div className="relative col-start-2 row-start-1 min-h-[188px] overflow-hidden rounded-[12px] sm:min-h-[200px] lg:col-start-auto lg:row-start-auto lg:col-span-5 lg:row-span-2 lg:min-h-0 lg:h-full lg:rounded-[18px]">
+          <div className="relative col-start-2 row-start-1 min-h-[200px] overflow-hidden rounded-[12px] sm:min-h-[212px] lg:col-start-auto lg:row-start-auto lg:col-span-5 lg:row-span-2 lg:min-h-0 lg:h-full lg:rounded-[18px]">
             <Image
               src={section.photoImage}
               alt={section.photoAlt}
@@ -158,7 +158,7 @@ export default function InitiativeDetailBentoNycp({
                         src={flag.src}
                         alt={flag.alt}
                         fill
-                        className="object-cover object-center scale-[1.14] sm:scale-[1.15] lg:scale-[1.12]"
+                        className="object-cover object-center"
                         sizes="52px"
                       />
                     </div>

@@ -737,13 +737,16 @@ export const Whatsapp = ({ ...props }) => (
   </svg>
 );
 
-export const RighArrow = ({ ...props }) => (
+export const RighArrow = ({
+  className = "h-[34px] w-[34px]",
+  ...props
+}: React.SVGProps<SVGSVGElement>) => (
   <svg
-    width="34"
-    height="34"
     viewBox="0 0 34 34"
     fill="none"
     xmlns="http://www.w3.org/2000/svg"
+    className={className}
+    {...props}
   >
     <rect width="34" height="34" rx="17" fill="#F2F2F2" />
     <path

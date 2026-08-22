@@ -15,21 +15,78 @@ export type OpportunityVideoBlock = {
   caption?: string;
 };
 
+export type OpportunitySliderBlock = {
+  type: "slider";
+  images: string[];
+  caption?: string;
+};
+
 export type OpportunityContentBlock =
   | OpportunityTextBlock
   | OpportunityImageBlock
-  | OpportunityVideoBlock;
+  | OpportunityVideoBlock
+  | OpportunitySliderBlock;
+
+export function isTextBlockEmpty(body: string): boolean {
+  const trimmed = body.trim();
+  if (!trimmed || trimmed === "<p><br></p>" || trimmed === "<p></p>") {
+    return true;
+  }
+
+  return !trimmed.replace(/<[^>]*>/g, "").replace(/&nbsp;/g, " ").trim();
+}
+
+export function normalizeTextBlockBody(body: string): string | null {
+  const trimmed = body.trim();
+  if (isTextBlockEmpty(trimmed)) {
+    return null;
+  }
+
+  return trimmed;
+}
+
+export function textBlockBodyToHtml(body: string): string {
+  const html = /<[^>]+>/.test(body)
+    ? body
+    : body
+        .split(/\n{2,}/)
+        .map((paragraph) => paragraph.trim())
+        .filter(Boolean)
+        .map((paragraph) => `<p>${paragraph.replace(/\n/g, "<br />")}</p>`)
+        .join("");
+
+  return linkifyBareUrlsInHtml(html);
+}
+
+/** Turn plain URLs into clickable links when not already linked. */
+function linkifyBareUrlsInHtml(html: string): string {
+  return html.replace(
+    /(^|[\s>])(https?:\/\/[^\s<>"']+)/g,
+    (match, prefix, url) => {
+      if (match.includes('href="') || match.includes("<a ")) {
+        return match;
+      }
+
+      return `${prefix}<a href="${url}" target="_blank" rel="noopener noreferrer">${url}</a>`;
+    }
+  );
+}
 
 function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === "object" && value !== null;
 }
 
 function normalizeTextBlock(value: Record<string, unknown>): OpportunityTextBlock | null {
-  if (typeof value.body !== "string" || !value.body.trim()) {
+  if (typeof value.body !== "string") {
     return null;
   }
 
-  return { type: "text", body: value.body.trim() };
+  const body = normalizeTextBlockBody(value.body);
+  if (!body) {
+    return null;
+  }
+
+  return { type: "text", body };
 }
 
 function normalizeImageBlock(
@@ -42,6 +99,30 @@ function normalizeImageBlock(
   return {
     type: "image",
     src: value.src.trim(),
+    caption: typeof value.caption === "string" ? value.caption.trim() : undefined,
+  };
+}
+
+function normalizeSliderBlock(
+  value: Record<string, unknown>,
+): OpportunitySliderBlock | null {
+  const rawImages = value.images;
+  if (!Array.isArray(rawImages)) {
+    return null;
+  }
+
+  const images = rawImages
+    .filter((item): item is string => typeof item === "string")
+    .map((src) => src.trim())
+    .filter(Boolean);
+
+  if (!images.length) {
+    return null;
+  }
+
+  return {
+    type: "slider",
+    images,
     caption: typeof value.caption === "string" ? value.caption.trim() : undefined,
   };
 }
@@ -96,6 +177,8 @@ export function parseOpportunityContentBlocks(
           return normalizeImageBlock(item);
         case "video":
           return normalizeVideoBlock(item);
+        case "slider":
+          return normalizeSliderBlock(item);
         default:
           return null;
       }

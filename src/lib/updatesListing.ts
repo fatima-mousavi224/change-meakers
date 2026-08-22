@@ -5,6 +5,10 @@ import {
   type UpdateListResponse,
   type UpdateSort,
 } from "@/constant/updatesListing";
+import {
+  ensureLegacyPostsPublished,
+  publishedPostWhere,
+} from "@/lib/postPublishedFilter";
 import prisma from "@/lib/prismaDB";
 
 type GetUpdatesParams = {
@@ -77,7 +81,10 @@ export async function getUpdates({
   category = "All Updates",
   sort = "recent",
 }: GetUpdatesParams = {}): Promise<UpdateListResponse> {
+  await ensureLegacyPostsPublished();
+
   const where = {
+    ...publishedPostWhere,
     ...buildCategoryFilter(category),
     ...(search
       ? {

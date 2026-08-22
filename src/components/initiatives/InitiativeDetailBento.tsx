@@ -167,16 +167,16 @@ export default function InitiativeDetailBento({
               "order-5 h-full min-h-0 rounded-[12px] px-4 py-4 lg:order-none lg:col-span-6 lg:col-start-1 lg:row-start-2 lg:h-auto lg:min-h-[190px] lg:rounded-[18px] lg:px-6 lg:py-4 lg:pb-4",
             )}
           >
-            <div className="relative mx-auto h-[72px] w-[72px] lg:h-[140px] lg:w-[140px]">
+            <div className="relative mx-auto h-[72px] w-[72px] overflow-visible lg:h-[140px] lg:w-[140px]">
               <Image
                 src={section.sixMonthCycles!.icon}
                 alt=""
                 fill
-                className="scale-[1.25] object-contain object-center lg:scale-[1.80]"
+                className="scale-[1.85] object-contain object-center sm:scale-[1.95] lg:scale-[1.80]"
                 sizes="150px"
               />
             </div>
-            <h3 className="mt-2 text-center font-plusJakartaSans text-[15px] font-bold text-[#000000] lg:mt-0 lg:text-[18px]">
+            <h3 className="mt-1 text-center font-plusJakartaSans text-[15px] font-bold text-[#000000] lg:mt-0 lg:text-[18px]">
               {section.sixMonthCycles!.title}
             </h3>
             <p className="mx-auto mt-2 max-w-[700px] flex-1 text-center font-plusJakartaSans text-[12px] leading-[18px] text-[#9E9E9E] lg:mt-2 lg:text-[16px] lg:leading-[22px]">

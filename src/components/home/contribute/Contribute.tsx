@@ -1,5 +1,6 @@
 // import GoFundMeEmbed from "@/components/home/contribute/GoFundEmbed";
 import ImageCompare from "@/components/home/contribute/ImageCompare";
+import { DONATE_URL } from "@/constant/donate";
 import Link from "next/link";
 
 export default function Contribute() {
@@ -19,7 +20,7 @@ export default function Contribute() {
             All contributions are voluntary and allocated to program-related activities.
           </p>
           </div>
-          <Link href="https://www.gofundme.com/f/HelpAfghanGirlsLearn/donate?attribution_id=undefined&utm_campaign=unknown&utm_medium=customer&utm_source=website_widget" target="_blank" className="font-semibold mt-8 ">Donate now</Link>
+          <Link href={DONATE_URL} target="_blank" rel="noopener noreferrer" className="font-semibold mt-8 ">Donate now</Link>
         </div>
         {/* <GoFundMeEmbed /> */}
       </div>

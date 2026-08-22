@@ -118,6 +118,7 @@ export default function InitiativeCard({
 
           <Link
             href={detailHref}
+            onPointerDown={(event) => event.stopPropagation()}
             className="group/btn mt-3 inline-flex items-center gap-2 rounded-lg border border-white px-4 py-2 font-plusJakartaSans text-[10px] font-medium text-white transition-colors duration-200 hover:border-primary-50 hover:bg-primary-50 sm:text-[12px] lg:mt-4"
           >
             <span>{initiative.buttonText}</span>

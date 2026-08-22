@@ -148,6 +148,9 @@ export default function ManagePostTable({
                       <th className="px-3 py-3.5 text-left text-sm font-semibold text-gray-900">
                         Home
                       </th>
+                      <th className="px-3 py-3.5 text-left text-sm font-semibold text-gray-900">
+                        Status
+                      </th>
                       <th className="relative py-3.5 pl-3 pr-4 rounded-tr-xl rounded-br-xl text-sm font-semibold">
                         Actions
                       </th>
@@ -190,6 +193,17 @@ export default function ManagePostTable({
                             }`}
                           >
                             {post.showInHome ? "Yes" : "No"}
+                          </span>
+                        </td>
+                        <td className="whitespace-nowrap px-3 py-4 text-sm">
+                          <span
+                            className={`rounded-full px-2 py-1 text-xs font-medium ${
+                              post.published !== false
+                                ? "bg-green-100 text-green-700"
+                                : "bg-gray-100 text-gray-600"
+                            }`}
+                          >
+                            {post.published !== false ? "Published" : "Draft"}
                           </span>
                         </td>
                         <td className="relative whitespace-nowrap py-4 pl-3 pr-4 text-right text-sm font-medium flex gap-2">

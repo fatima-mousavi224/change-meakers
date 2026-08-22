@@ -1,3 +1,5 @@
+import { DONATE_URL } from "@/constant/donate";
+
 export type InitiativeSocialType =
   | "website"
   | "facebook"
@@ -302,7 +304,7 @@ export const INITIATIVE_DETAIL_CONTENT: Record<string, InitiativeDetailContent> 
           imageAlt: "Map of Afghanistan highlighting Kabul and Herat provinces",
           description: "Two active learning spaces inside Afghanistan.",
           imageScale: "large",
-          imageClassName: "scale-[1.12] sm:scale-[1.16] lg:scale-[1.34]",
+          imageClassName: "scale-[1.35] sm:scale-[1.38] lg:scale-[1.34]",
           readMoreModal: {
             title: "Kabul & Herat",
             image: "/images/initiatives-datils/kabul&herat-flag.png",
@@ -383,8 +385,7 @@ export const INITIATIVE_DETAIL_CONTENT: Record<string, InitiativeDetailContent> 
         description:
           "The Afghan Girls Tech Academy helps girls continue learning when formal education is no longer accessible to them.",
         ctaLabel: "Support Their Education",
-        ctaHref:
-          "https://www.gofundme.com/f/HelpAfghanGirlsLearn/donate?attribution_id=undefined&utm_campaign=unknown&utm_medium=customer&utm_source=website_widget",
+        ctaHref: DONATE_URL,
         compareBeforeImage: "/images/home-page/about-slide-one.jpg",
         compareAfterImage: "/images/home-page/about-slide-two.png",
         compareBeforeAlt: "Empty classroom before girls returned to learning",
@@ -464,9 +465,6 @@ export const INITIATIVE_DETAIL_CONTENT: Record<string, InitiativeDetailContent> 
           showReadMore: true,
           readMoreModal: {
             title: "Documenting Afghan Youth Realities",
-            image: "/images/initiatives-datils/kabul&herat-flag.png",
-            imageAlt: "Map of Afghanistan highlighting Kabul and Herat provinces",
-            imageScale: "large",
             paragraphs: [
               "Millions of young Afghans are growing up through major changes affecting their education, employment, freedoms, and future. Yet many of their experiences remain undocumented, and reliable youth-focused data is limited.",
               "AYC works to document these realities directly from young people through consultations, surveys, research, and reports. This is especially important as the situation of both young women and men continues to change across Afghanistan.",
@@ -692,9 +690,14 @@ export const INITIATIVE_DETAIL_CONTENT: Record<string, InitiativeDetailContent> 
             "scale-[1.78] sm:scale-[1.82] lg:scale-[1.88]",
           readMoreModal: {
             title: "Academic Support",
-            image: "/images/initiatives-datils/kabul&herat-flag.png",
-            imageAlt: "Map of Afghanistan highlighting Kabul and Herat provinces",
-            imageScale: "large",
+            image: "/images/initiatives-datils/additional-bag-image.png",
+            imageAlt:
+              "Document, briefcase, and pen representing academic and career support",
+            imageContainerClassName:
+              "relative mx-auto mt-4 w-full max-w-[520px] h-[170px] sm:mt-5 sm:h-[210px] lg:h-[250px]",
+            imageClassName:
+              "object-contain object-center scale-[2.05] sm:scale-[2.2] lg:scale-[2.35]",
+            contentSpacingClassName: "mt-3 space-y-5 sm:mt-4 sm:space-y-6",
             paragraphs: [
               "For many Afghan girls, finding an opportunity is only the first step. Preparing a strong application, writing a CV, understanding requirements, and completing forms can be difficult without guidance.",
               "Through targeted sessions and individual support, our team helps students prepare CVs, scholarship and program applications, and other required materials. Students are also guided in identifying suitable educational and online opportunities and understanding how to apply.",

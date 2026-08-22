@@ -32,6 +32,9 @@ export default function ContentDetailModal({
   }
 
   const isLargeImage = content.imageScale === "large";
+  const hasCustomImageLayout = Boolean(
+    content.imageContainerClassName || content.imageClassName,
+  );
 
   return (
     <Dialog open={open} onClose={onClose} className="relative z-[100]">
@@ -62,10 +65,13 @@ export default function ContentDetailModal({
             {content.image ? (
               <div
                 className={cn(
-                  "relative mx-auto mt-8 w-full max-w-[620px] sm:mt-10",
-                  isLargeImage
-                    ? "h-[220px] sm:h-[260px] lg:h-[280px]"
-                    : "h-[200px] sm:h-[240px] lg:h-[260px]",
+                  content.imageContainerClassName ??
+                    cn(
+                      "relative mx-auto mt-8 w-full max-w-[620px] sm:mt-10",
+                      isLargeImage
+                        ? "h-[220px] sm:h-[260px] lg:h-[280px]"
+                        : "h-[200px] sm:h-[240px] lg:h-[260px]",
+                    ),
                 )}
               >
                 <Image
@@ -74,16 +80,24 @@ export default function ContentDetailModal({
                   fill
                   className={cn(
                     "object-contain object-center",
-                    isLargeImage
-                      ? "scale-[1.25] sm:scale-[1.3] lg:scale-[1.35]"
-                      : "scale-[1.1] sm:scale-[1.12] lg:scale-[1.15]",
+                    content.imageClassName ??
+                      (isLargeImage
+                        ? "scale-[1.25] sm:scale-[1.3] lg:scale-[1.35]"
+                        : "scale-[1.1] sm:scale-[1.12] lg:scale-[1.15]"),
                   )}
                   sizes="(max-width: 1024px) 100vw, 620px"
                 />
               </div>
             ) : null}
 
-            <div className="mt-8 space-y-5 sm:mt-10 sm:space-y-6">
+            <div
+              className={
+                content.contentSpacingClassName ??
+                (hasCustomImageLayout
+                  ? "mt-4 space-y-5 sm:mt-5 sm:space-y-6"
+                  : "mt-8 space-y-5 sm:mt-10 sm:space-y-6")
+              }
+            >
               {content.paragraphs.map((paragraph, index) => (
                 <p
                   key={index}

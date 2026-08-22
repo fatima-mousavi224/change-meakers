@@ -1,4 +1,8 @@
 import { buildCategoryFilter } from "@/lib/updatesListing";
+import {
+  ensureLegacyPostsPublished,
+  publishedPostWhere,
+} from "@/lib/postPublishedFilter";
 import prisma from "@/lib/prismaDB";
 
 const postInclude = { Category: true } as const;
@@ -7,8 +11,13 @@ async function fetchPosts(
   where: Record<string, unknown> | undefined,
   limit?: number,
 ) {
+  await ensureLegacyPostsPublished();
+
   return prisma.post.findMany({
-    ...(where ? { where } : {}),
+    where: {
+      ...publishedPostWhere,
+      ...(where ?? {}),
+    },
     ...(limit ? { take: limit } : {}),
     orderBy: {
       postDate: "desc",

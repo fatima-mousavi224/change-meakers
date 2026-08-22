@@ -34,7 +34,7 @@ function inferMimeType(file: File) {
     case "gif":
       return "image/gif";
     default:
-      return file.type || "";
+      return file.type || "application/octet-stream";
   }
 }
 
@@ -72,6 +72,15 @@ function getBlobAccess(): "public" | "private" {
   return process.env.BLOB_ACCESS === "private" ? "private" : "public";
 }
 
+/**
+ * Production (owner Vercel project): Blob store connected to the project — no token needed.
+ * Local dev: optional BLOB_READ_WRITE_TOKEN from the owner's store for real uploads.
+ */
+function canUseVercelBlob(): boolean {
+  if (process.env.BLOB_READ_WRITE_TOKEN) return true;
+  return process.env.VERCEL === "1" && Boolean(process.env.BLOB_STORE_ID);
+}
+
 async function saveToBlob(
   optimized: Buffer,
   safeFolder: string,
@@ -103,19 +112,26 @@ export async function saveUploadedImage(
   file: File,
   folder = "uploads"
 ): Promise<string> {
-  const optimized = await optimizeImage(file);
   const safeFolder = sanitizeFolder(folder);
+  const mimeType = inferMimeType(file);
   const fileName = `${Date.now()}-${Math.random().toString(36).slice(2)}.webp`;
 
-  if (process.env.BLOB_READ_WRITE_TOKEN) {
+  if (!ALLOWED_TYPES.has(mimeType)) {
+    throw new Error("Invalid file type. Use JPG, PNG, WEBP, or GIF.");
+  }
+
+  if (canUseVercelBlob()) {
+    const optimized = await optimizeImage(file);
     return saveToBlob(optimized, safeFolder, fileName);
   }
 
   if (process.env.VERCEL === "1") {
     throw new Error(
-      "Server upload is unavailable in production. Images should upload through Firebase Storage from the admin panel. If this keeps happening, ask your developer to check Firebase Storage rules."
+      "Image upload needs a Public Vercel Blob store on this project. In the owner Vercel account: open the cmworld.org project → Storage → Create Blob store (Public) → connect it → redeploy production."
     );
   }
 
+  // Local dev only — production always uses Vercel Blob (see canUseVercelBlob).
+  const optimized = await optimizeImage(file);
   return saveToLocalDisk(optimized, safeFolder, fileName);
 }

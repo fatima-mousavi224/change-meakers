@@ -2,7 +2,10 @@
 
 import LinearWithValueLabel from "@/components/common/LinearProgressWithLabel";
 import type { OpportunityContentBlock } from "@/constant/opportunityContentBlocks";
-import { htmlContentToBlocks } from "@/constant/opportunityContentBlocks";
+import {
+  htmlContentToBlocks,
+  normalizeTextBlockBody,
+} from "@/constant/opportunityContentBlocks";
 import { formatDate } from "@/utilities/formatDatetoMMYYDDD";
 import { Dialog, DialogBackdrop, DialogPanel } from "@headlessui/react";
 import { PhotoIcon } from "@heroicons/react/24/outline";
@@ -168,6 +171,7 @@ export default function PostFormModal({
           categoryId: categoryOptions[0]?.id ?? "",
           postDate: "",
           showInHome: false,
+          published: true,
         });
         resetImages();
         setContentBlocks(createDefaultEditableBlocks());
@@ -203,6 +207,7 @@ export default function PostFormModal({
           categoryId: data.categoryId || categories[0]?.id || "",
           postDate: data.postDate ? formatDate(new Date(data.postDate)) : "",
           showInHome: Boolean(data.showInHome),
+          published: Boolean(data.published ?? true),
         });
 
         setCardImageState({
@@ -269,7 +274,7 @@ export default function PostFormModal({
       const block = blocks[index];
 
       if (block.type === "text") {
-        const body = block.body.trim();
+        const body = normalizeTextBlockBody(block.body);
         if (body) resolved.push({ type: "text", body });
         continue;
       }
@@ -295,6 +300,43 @@ export default function PostFormModal({
         resolved.push({
           type: "image",
           src,
+          caption: block.caption.trim() || undefined,
+        });
+        continue;
+      }
+
+      if (block.type === "slider") {
+        if (block.slides.some((slide) => slide.isUploading)) {
+          throw new Error("Please wait for all slider photos to finish uploading");
+        }
+
+        const images: string[] = [];
+
+        for (const slide of block.slides) {
+          let src = slide.src.trim();
+
+          if (!src && slide.file) {
+            setLoading(true);
+            src = await uploadCardImage(slide.file);
+            setLoading(false);
+          }
+
+          if (!src) {
+            src = resolveStoredImageUrl(slide.preview, slide.src) || "";
+          }
+
+          if (src) {
+            images.push(src);
+          }
+        }
+
+        if (!images.length) {
+          throw new Error(`Slider block ${index + 1} needs at least one photo`);
+        }
+
+        resolved.push({
+          type: "slider",
+          images,
           caption: block.caption.trim() || undefined,
         });
         continue;
@@ -329,7 +371,7 @@ export default function PostFormModal({
         await resolveContentBlocksForSubmit(contentBlocks);
 
       if (!resolvedContentBlocks.length) {
-        toast.error("Add at least one text, image, or video block");
+        toast.error("Add at least one text, image, slider, or video block");
         return;
       }
 
@@ -340,6 +382,7 @@ export default function PostFormModal({
         categoryId: formData.categoryId,
         postDate: formData.postDate,
         showInHome: Boolean(formData.showInHome),
+        published: Boolean(formData.published),
         authorImage: { image: finalCardImage },
         contentBlocks: resolvedContentBlocks,
     };
@@ -479,7 +522,12 @@ export default function PostFormModal({
                 <label className="flex items-center gap-2 text-sm text-gray-700">
                   <input type="checkbox" {...register("showInHome")} />
                   Show on home page
-                          </label>
+                </label>
+
+                <label className="flex items-center gap-2 text-sm text-gray-700">
+                  <input type="checkbox" {...register("published")} />
+                  Published (visible on /updates page)
+                </label>
 
                 <div className="flex justify-end gap-3 pt-4">
                                 <button
