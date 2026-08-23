@@ -52,9 +52,7 @@ export async function getNavbarPosts(): Promise<Post[]> {
           createdAt: true,
           updatedAt: true,
         },
-        orderBy: {
-          postDate: "desc",
-        },
+        orderBy: [{ postDate: "desc" }, { createdAt: "desc" }],
         take: 50,
         });
       })(),

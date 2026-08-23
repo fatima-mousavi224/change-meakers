@@ -39,8 +39,8 @@ export default function ManagePostTable({
 
     if (sort === "Date") {
       items = items.sort((a, b) => {
-        const dateA = a.postDate ? new Date(a.postDate).getTime() : 0;
-        const dateB = b.postDate ? new Date(b.postDate).getTime() : 0;
+        const dateA = new Date(a.postDate ?? a.createdAt).getTime();
+        const dateB = new Date(b.postDate ?? b.createdAt).getTime();
         return dateB - dateA;
       });
     } else if (sort === "Title") {

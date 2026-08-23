@@ -9,7 +9,7 @@ export const metadata: Metadata = {
 
 export default async function ManageOpportunitiesPage() {
   const opportunities = await prisma.opportunity.findMany({
-    orderBy: { createdAt: "desc" },
+    orderBy: [{ postedDate: "desc" }, { createdAt: "desc" }],
   });
 
   return (

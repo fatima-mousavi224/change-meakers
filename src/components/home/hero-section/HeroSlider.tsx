@@ -145,7 +145,7 @@ const HeroSlider: React.FC = () => {
           </div>
 
           {/* Text Overlay & Button */}
-          <div className="absolute inset-0 z-20 flex flex-col items-start justify-end px-5 pb-3 pt-6 font-plusJakartaSans sm:px-10 sm:pb-4 sm:pt-10 md:px-14 md:pb-5 md:pt-12">
+          <div className="absolute inset-0 z-20 flex flex-col items-start justify-end px-5 pb-8 pt-6 font-plusJakartaSans sm:px-10 sm:pb-10 sm:pt-10 md:px-14 md:pb-12 md:pt-12">
             <motion.div
               className="max-w-4xl md:max-w-5xl"
               variants={prefersReducedMotion ? undefined : staggerContainer}
@@ -168,11 +168,11 @@ const HeroSlider: React.FC = () => {
               <motion.div variants={prefersReducedMotion ? undefined : fadeUpItem}>
                 <Link
                   href="/about"
-                  className="group inline-flex items-center justify-center gap-1 rounded-[8px] bg-white px-2.5 py-1 text-[11px] font-medium text-[#252525] shadow-sm transition-colors duration-200 hover:bg-gray-100 sm:gap-2 sm:rounded-[12px] sm:px-5 sm:py-2.5 sm:text-sm sm:shadow md:text-base"
+                  className="group inline-flex items-center justify-center gap-2 rounded-xl bg-white px-5 py-2.5 text-[13px] font-medium text-[#252525] shadow-sm transition-colors duration-200 hover:bg-gray-100 sm:rounded-[12px] sm:px-5 sm:py-2.5 sm:text-sm sm:shadow md:text-base"
                 >
                   <span>Who We Are</span>
                   <span className="inline-flex shrink-0 items-center justify-center transition-transform duration-300 ease-out group-hover:translate-x-1.5">
-                    <RighArrow className="h-5 w-5 sm:h-7 sm:w-7 md:h-8 md:w-8" />
+                    <RighArrow className="h-4 w-4 sm:h-7 sm:w-7 md:h-8 md:w-8" />
                   </span>
                 </Link>
               </motion.div>

@@ -19,9 +19,7 @@ async function fetchPosts(
       ...(where ?? {}),
     },
     ...(limit ? { take: limit } : {}),
-    orderBy: {
-      postDate: "desc",
-    },
+    orderBy: [{ postDate: "desc" }, { createdAt: "desc" }],
     include: postInclude,
   });
 }

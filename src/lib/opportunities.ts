@@ -114,6 +114,24 @@ async function resolveContentBlocks(
   return legacyContentToBlocks(content);
 }
 
+function getOpportunityOrderBy(sort: OpportunitySort) {
+  if (sort === "deadline") {
+    return { deadline: "asc" as const };
+  }
+
+  if (sort === "oldest") {
+    return [
+      { postedDate: "asc" as const },
+      { createdAt: "asc" as const },
+    ];
+  }
+
+  return [
+    { postedDate: "desc" as const },
+    { createdAt: "desc" as const },
+  ];
+}
+
 export async function getOpportunities({
   page = 1,
   limit = OPPORTUNITIES_PER_PAGE,
@@ -138,12 +156,7 @@ export async function getOpportunities({
       : {}),
   };
 
-  const orderBy =
-    sort === "oldest"
-      ? { createdAt: "asc" as const }
-      : sort === "deadline"
-        ? { deadline: "asc" as const }
-        : { createdAt: "desc" as const };
+  const orderBy = getOpportunityOrderBy(sort);
 
   const [total, items] = await Promise.all([
     prisma.opportunity.count({ where }),
@@ -223,7 +236,7 @@ export async function getOpportunityByParam(param: string) {
 
 export async function getAllOpportunitiesForAdmin() {
   const items = await prisma.opportunity.findMany({
-    orderBy: { createdAt: "desc" },
+    orderBy: getOpportunityOrderBy("recent"),
   });
 
   return items.map((item) => serializeOpportunity(item));

@@ -1,6 +1,6 @@
 "use client";
 
-import ContentBlockQuillEditor from "@/components/admin/ContentBlockQuillEditor";
+import ContentBlockTiptapEditor from "@/components/admin/ContentBlockTiptapEditor";
 import type { OpportunityContentBlock } from "@/constant/opportunityContentBlocks";
 import { PhotoIcon } from "@heroicons/react/24/outline";
 import {
@@ -464,7 +464,7 @@ export default function OpportunityContentBlocksEditor({
 
           {block.type === "text" ? (
             <div className="mt-3">
-              <ContentBlockQuillEditor
+              <ContentBlockTiptapEditor
                 value={block.body}
                 onChange={(value) =>
                   updateBlock(index, (current) =>

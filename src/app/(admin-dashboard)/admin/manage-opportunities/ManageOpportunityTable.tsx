@@ -32,7 +32,8 @@ export default function ManageOpportunityTable({
     if (sort === "Date") {
       items = items.sort(
         (a, b) =>
-          new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime()
+          new Date(b.postedDate ?? b.createdAt).getTime() -
+          new Date(a.postedDate ?? a.createdAt).getTime(),
       );
     } else if (sort === "Title") {
       items = items.sort((a, b) => a.title.localeCompare(b.title));

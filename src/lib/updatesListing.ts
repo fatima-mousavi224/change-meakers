@@ -98,8 +98,8 @@ export async function getUpdates({
 
   const orderBy =
     sort === "oldest"
-      ? { createdAt: "asc" as const }
-      : { createdAt: "desc" as const };
+      ? [{ postDate: "asc" as const }, { createdAt: "asc" as const }]
+      : [{ postDate: "desc" as const }, { createdAt: "desc" as const }];
 
   const [total, items] = await Promise.all([
     prisma.post.count({ where }),
