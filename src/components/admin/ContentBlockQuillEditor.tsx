@@ -2,12 +2,31 @@
 
 import { Dialog, DialogBackdrop, DialogPanel } from "@headlessui/react";
 import dynamic from "next/dynamic";
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import {
+  forwardRef,
+  useCallback,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+} from "react";
 import { createPortal } from "react-dom";
 import type ReactQuillType from "react-quill";
+import type { ReactQuillProps } from "react-quill";
 import "react-quill/dist/quill.snow.css";
 
-const ReactQuill = dynamic(() => import("react-quill"), { ssr: false });
+const ReactQuill = dynamic(
+  async () => {
+    const { default: QuillComponent } = await import("react-quill");
+
+    return forwardRef<ReactQuillType, ReactQuillProps>(
+      function ContentBlockReactQuill(props, ref) {
+        return <QuillComponent ref={ref} {...props} />;
+      },
+    );
+  },
+  { ssr: false },
+);
 
 type EditorRange = {
   index: number;
