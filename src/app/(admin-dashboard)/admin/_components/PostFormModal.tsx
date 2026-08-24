@@ -8,7 +8,7 @@ import {
 } from "@/constant/opportunityContentBlocks";
 import { formatDate } from "@/utilities/formatDatetoMMYYDDD";
 import { Dialog, DialogBackdrop, DialogPanel } from "@headlessui/react";
-import { PhotoIcon } from "@heroicons/react/24/outline";
+import { ChevronDownIcon, PhotoIcon } from "@heroicons/react/24/outline";
 import axios from "axios";
 import { uploadCardImage } from "lib/uploadCardImage";
 import { X } from "lucide-react";
@@ -111,6 +111,8 @@ export default function PostFormModal({
     handleSubmit,
     register,
     reset,
+    setValue,
+    watch,
     formState: { isSubmitting },
   } = useForm();
 
@@ -128,6 +130,33 @@ export default function PostFormModal({
   const [categoryOptions, setCategoryOptions] = useState(categories);
 
   const cardImageRef = useRef<ImageState>(emptyImageState());
+  const categoryMenuRef = useRef<HTMLDivElement>(null);
+  const [isCategoryMenuOpen, setIsCategoryMenuOpen] = useState(false);
+  const selectedCategoryIds = (watch("categoryIds") as string[] | undefined) ?? [];
+
+  const toggleCategory = (id: string) => {
+    const next = selectedCategoryIds.includes(id)
+      ? selectedCategoryIds.filter((categoryId) => categoryId !== id)
+      : [...selectedCategoryIds, id];
+    setValue("categoryIds", next, { shouldDirty: true, shouldValidate: true });
+  };
+
+  useEffect(() => {
+    if (!isCategoryMenuOpen) return;
+
+    const handlePointerDown = (event: MouseEvent) => {
+      if (
+        categoryMenuRef.current &&
+        !categoryMenuRef.current.contains(event.target as Node)
+      ) {
+        setIsCategoryMenuOpen(false);
+      }
+    };
+
+    document.addEventListener("mousedown", handlePointerDown);
+    return () => document.removeEventListener("mousedown", handlePointerDown);
+  }, [isCategoryMenuOpen]);
+
   const loadedKeyRef = useRef<string | null>(null);
 
   useEffect(() => {
@@ -155,6 +184,7 @@ export default function PostFormModal({
   useEffect(() => {
     if (!open) {
       loadedKeyRef.current = null;
+      setIsCategoryMenuOpen(false);
       return;
     }
 
@@ -168,7 +198,7 @@ export default function PostFormModal({
           title: "",
           excerpt: "",
           author: "",
-          categoryId: categoryOptions[0]?.id ?? "",
+          categoryIds: [],
           postDate: "",
           showInHome: false,
           published: true,
@@ -184,9 +214,15 @@ export default function PostFormModal({
         const res = await axios.get(`/api/post/${postId}`);
         const data = res.data;
 
+        const selectedIds: string[] = Array.isArray(data.categoryIds)
+          ? data.categoryIds.filter(Boolean)
+          : data.categoryId
+            ? [data.categoryId]
+            : [];
+
         if (
           data.Category &&
-          !categories.some((category) => category.id === data.categoryId)
+          !categories.some((category) => category.id === data.Category.id)
         ) {
           setCategoryOptions([
             ...categories,
@@ -204,7 +240,7 @@ export default function PostFormModal({
               ? data.description.replace(/<[^>]*>/g, " ").replace(/\s+/g, " ").trim().slice(0, 280)
               : ""),
           author: data.author || "",
-          categoryId: data.categoryId || categories[0]?.id || "",
+          categoryIds: selectedIds,
           postDate: data.postDate ? formatDate(new Date(data.postDate)) : "",
           showInHome: Boolean(data.showInHome),
           published: Boolean(data.published ?? true),
@@ -375,11 +411,21 @@ export default function PostFormModal({
         return;
       }
 
+      const categoryIds = Array.isArray(formData.categoryIds)
+        ? formData.categoryIds.filter(Boolean)
+        : [];
+
+      if (!categoryIds.length) {
+        toast.error("Select at least one category");
+        return;
+      }
+
       const payload = {
         title: formData.title,
         excerpt: formData.excerpt,
         author: formData.author,
-        categoryId: formData.categoryId,
+        categoryId: categoryIds[0],
+        categoryIds,
         postDate: formData.postDate,
         showInHome: Boolean(formData.showInHome),
         published: Boolean(formData.published),
@@ -463,18 +509,59 @@ export default function PostFormModal({
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 <div>
                     <label className="block text-sm font-medium text-gray-700">
-                      Category
+                      Categories
                     </label>
-                    <select
-                      {...register("categoryId", { required: true })}
-                      className="mt-1 w-full rounded-md border border-gray-300 px-3 py-2"
-                    >
-                      {categoryOptions.map((category) => (
-                        <option key={category.id} value={category.id}>
-                          {category.title}
-                        </option>
-                      ))}
-                    </select>
+                    <div ref={categoryMenuRef} className="relative mt-1">
+                      <button
+                        type="button"
+                        onClick={() => setIsCategoryMenuOpen((open) => !open)}
+                        className="flex w-full items-center justify-between rounded-md border border-gray-300 bg-white px-3 py-2 text-left text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
+                      >
+                        <span
+                          className={
+                            selectedCategoryIds.length
+                              ? "truncate text-gray-900"
+                              : "truncate text-gray-400"
+                          }
+                        >
+                          {selectedCategoryIds.length
+                            ? categoryOptions
+                                .filter((category) =>
+                                  selectedCategoryIds.includes(category.id)
+                                )
+                                .map((category) => category.title)
+                                .join(", ")
+                            : "Select categories"}
+                        </span>
+                        <ChevronDownIcon
+                          className={`size-4 shrink-0 text-gray-500 transition-transform ${
+                            isCategoryMenuOpen ? "rotate-180" : ""
+                          }`}
+                        />
+                      </button>
+                      {isCategoryMenuOpen ? (
+                        <div className="absolute z-20 mt-1 w-full overflow-hidden rounded-md border border-gray-200 bg-white shadow-lg">
+                          <div className="max-h-52 overflow-y-auto py-1">
+                            {categoryOptions.map((category) => (
+                              <label
+                                key={category.id}
+                                className="flex cursor-pointer items-center gap-2 px-3 py-2 text-sm text-gray-700 hover:bg-gray-50"
+                              >
+                                <input
+                                  type="checkbox"
+                                  checked={selectedCategoryIds.includes(
+                                    category.id
+                                  )}
+                                  onChange={() => toggleCategory(category.id)}
+                                  className="rounded border-gray-300"
+                                />
+                                {category.title}
+                              </label>
+                            ))}
+                          </div>
+                        </div>
+                      ) : null}
+                    </div>
                 </div>
                 <div>
                     <label className="block text-sm font-medium text-gray-700">

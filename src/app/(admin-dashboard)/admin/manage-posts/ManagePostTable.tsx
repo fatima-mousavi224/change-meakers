@@ -16,7 +16,33 @@ import type { UpdateFormCategory } from "@/lib/updateCategories";
 
 type PostWithCategory = Post & {
   Category: { id: string; title: string } | null;
+  categoryIds?: string[];
 };
+
+function postCategoryLabels(
+  post: PostWithCategory,
+  categories: UpdateFormCategory[],
+) {
+  const ids =
+    post.categoryIds?.length > 0
+      ? post.categoryIds
+      : post.categoryId
+        ? [post.categoryId]
+        : [];
+  const titles = ids
+    .map(
+      (id) =>
+        categories.find((category) => category.id === id)?.title ??
+        (post.Category?.id === id ? post.Category.title : null),
+    )
+    .filter((title): title is string => Boolean(title));
+
+  if (titles.length) {
+    return [...new Set(titles)].join(", ");
+  }
+
+  return post.Category?.title ?? "Updates";
+}
 
 interface ManagePostTableProps {
   posts: PostWithCategory[];
@@ -174,7 +200,7 @@ export default function ManagePostTable({
                           </div>
                         </td>
                         <td className="whitespace-nowrap px-3 py-4 text-sm text-gray-500">
-                          {truncateText(post.Category?.title ?? "Updates", 24)}
+                          {truncateText(postCategoryLabels(post, categories), 40)}
                         </td>
                         <td className="whitespace-nowrap px-3 py-4 text-sm text-gray-500">
                           {post.author}

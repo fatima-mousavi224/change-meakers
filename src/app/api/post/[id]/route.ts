@@ -2,7 +2,11 @@ import { NextResponse } from "next/server";
 
 
 
-import { postUpdateSchema, resolvePostContent } from "@/lib/postValidation";
+import {
+  normalizePostCategoryIds,
+  postUpdateSchema,
+  resolvePostContent,
+} from "@/lib/postValidation";
 import { assignPublicCode } from "@/lib/contentSlug";
 import prisma from "@/lib/prismaDB";
 
@@ -126,7 +130,14 @@ export async function PATCH(request: Request, { params }: RouteContext) {
 
     if (data.author !== undefined) updateData.author = data.author;
 
-    if (data.categoryId !== undefined) updateData.categoryId = data.categoryId;
+    if (data.categoryIds !== undefined || data.categoryId !== undefined) {
+      const categoryIds = normalizePostCategoryIds(
+        data.categoryIds,
+        data.categoryId,
+      );
+      updateData.categoryId = categoryIds[0];
+      updateData.categoryIds = categoryIds;
+    }
 
     if (data.showInHome !== undefined) {
 

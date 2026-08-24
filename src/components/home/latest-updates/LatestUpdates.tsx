@@ -25,7 +25,7 @@ type LatestUpdatesProps = {
 
 export default function LatestUpdates({
   posts,
-  title = "Latest Updates",
+  title = "Highlighted Updates",
   viewAllText = "View all Updates",
   collapseText = "Show Less",
   className,
@@ -111,7 +111,14 @@ export default function LatestUpdates({
       </div>
 
       {/* Desktop: three cards in one row (md and up) */}
-      <div className="hidden md:grid md:grid-cols-3 md:gap-5">
+      <div
+        className={cn(
+          "hidden md:grid md:gap-5",
+          displayPosts.length === 1 && "md:grid-cols-1 md:max-w-[380px]",
+          displayPosts.length === 2 && "md:grid-cols-2",
+          displayPosts.length >= 3 && "md:grid-cols-3",
+        )}
+      >
         {displayPosts.map((post) => (
           <LatestUpdateCard key={post.id} post={post} />
         ))}

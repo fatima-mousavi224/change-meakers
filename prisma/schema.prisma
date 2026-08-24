@@ -62,6 +62,7 @@ model Post {
   author         String
   authorImage    Image?
   categoryId     String?    @db.ObjectId
+  categoryIds    String[]   @default([]) @db.ObjectId
   postImages     Image[]
   postDate       DateTime?
   showInHome     Boolean   @default(false)

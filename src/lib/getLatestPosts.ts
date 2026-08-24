@@ -30,7 +30,7 @@ export async function getLatestPosts(limit = 3) {
   }
 
   try {
-    return await fetchPosts(undefined, limit);
+    return await fetchPosts({ showInHome: true }, limit);
   } catch (error) {
     console.error("Failed to load posts:", error);
     return [];
@@ -43,7 +43,7 @@ export async function getLatestPostsByCategory(category: string, limit = 12) {
   }
 
   try {
-    return await fetchPosts(buildCategoryFilter(category), limit);
+    return await fetchPosts(await buildCategoryFilter(category), limit);
   } catch (error) {
     console.error("Failed to load posts by category:", error);
     return [];

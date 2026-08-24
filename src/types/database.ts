@@ -31,6 +31,7 @@ export type Post = {
   author: string;
   authorImage: PostImage | null;
   categoryId: string | null;
+  categoryIds: string[];
   postImages: PostImage[];
   postDate: Date | null;
   showInHome: boolean;

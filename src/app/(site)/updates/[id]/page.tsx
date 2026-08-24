@@ -5,7 +5,6 @@ import InitiativeDetails from "@/components/initiatives/InitiativeDetails";
 import UpdateDetails, {
   loadUpdateDetails,
 } from "@/components/updates/UpdateDetails";
-import { siteConfig } from "@/constant/config";
 import {
   getInitiativeDetailPath,
   getInitiativePublicSlug,
@@ -13,6 +12,7 @@ import {
   resolveInitiativeId,
 } from "@/constant/initiatives";
 import { getInitiativeDetail } from "@/lib/initiativeDetails";
+import { buildShareMetadata, firstContentBlockImage } from "@/lib/shareMetadata";
 import { getUpdateByParam } from "@/lib/updateDetails";
 import {
   buildUpdateDetailHref,
@@ -41,10 +41,14 @@ export async function generateMetadata({
   const initiative = getInitiativeDetail(initiativeId);
 
   if (initiative) {
-    return {
+    return buildShareMetadata({
       title: initiative.title,
       description: initiative.description,
-    };
+      path: getInitiativeDetailPath(initiativeId),
+      ogImagePath: `/api/og/update/${params.id}`,
+      cardImage: initiative.image || initiative.heroImage,
+      type: "website",
+    });
   }
 
   const post = await getUpdateByParam(params.id);
@@ -53,27 +57,16 @@ export async function generateMetadata({
     return { title: "Not Found" };
   }
 
-  const sanitizedDescription = post.excerpt;
-
-  return {
-    metadataBase: new URL(siteConfig.url),
+  return buildShareMetadata({
     title: post.title,
-    description: sanitizedDescription,
-    keywords: siteConfig.keywords,
-    robots: { index: true, follow: true },
-    openGraph: {
-      title: post.title,
-      description: sanitizedDescription,
-      siteName: siteConfig.title,
-      type: "article",
-      locale: "en_US",
-    },
-    twitter: {
-      card: "summary_large_image",
-      title: post.title,
-      description: sanitizedDescription,
-    },
-  };
+    description: post.excerpt,
+    path: getUpdateDetailPath(post),
+    ogImagePath: `/api/og/update/${params.id}`,
+    cardImage:
+      post.authorImage || firstContentBlockImage(post.contentBlocks),
+    type: "article",
+    publishedTime: post.postDate,
+  });
 }
 
 export default async function UpdateDetailPage({

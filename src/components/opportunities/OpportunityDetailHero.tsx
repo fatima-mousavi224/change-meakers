@@ -35,6 +35,15 @@ function formatSourceLabel(url: string) {
   return url.replace(/^https?:\/\//, "");
 }
 
+function normalizeExternalUrl(url: string) {
+  const trimmed = url.trim();
+  if (!trimmed) return "";
+  if (/^https?:\/\//i.test(trimmed) || trimmed.startsWith("mailto:")) {
+    return trimmed;
+  }
+  return `https://${trimmed}`;
+}
+
 function DetailField({
   label,
   children,
@@ -54,7 +63,12 @@ export default function OpportunityDetailHero({
   opportunity,
 }: OpportunityDetailHeroProps) {
   const postedDate = opportunity.postedDate ?? opportunity.createdAt;
-  const mainSource = opportunity.mainSource ?? opportunity.applicationUrl;
+  const applicationUrl = opportunity.applicationUrl
+    ? normalizeExternalUrl(opportunity.applicationUrl)
+    : null;
+  const mainSource = opportunity.mainSource
+    ? normalizeExternalUrl(opportunity.mainSource)
+    : null;
   const deadlineExpired = isDeadlineExpired(opportunity.deadline);
 
   return (
@@ -117,6 +131,19 @@ export default function OpportunityDetailHero({
               </span>
             </DetailField>
 
+            {applicationUrl ? (
+              <DetailField label="Application URL">
+                <a
+                  href={applicationUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="underline underline-offset-2 transition-opacity hover:opacity-80"
+                >
+                  {formatSourceLabel(applicationUrl)}
+                </a>
+              </DetailField>
+            ) : null}
+
             {mainSource ? (
               <DetailField label="Main Source">
                 <a
@@ -130,6 +157,17 @@ export default function OpportunityDetailHero({
               </DetailField>
             ) : null}
           </div>
+
+          {applicationUrl && !deadlineExpired ? (
+            <a
+              href={applicationUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="mt-8 inline-flex rounded-[12px] bg-white px-6 py-3 font-plusJakartaSans text-[14px] font-semibold text-primary-50 transition-colors hover:bg-white/90"
+            >
+              Apply Now
+            </a>
+          ) : null}
         </SiteContainer>
       </div>
     </section>

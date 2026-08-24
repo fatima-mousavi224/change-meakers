@@ -27,19 +27,33 @@ function stripHtml(value: string) {
     .trim();
 }
 
-export function buildCategoryFilter(category: string) {
+export async function buildCategoryFilter(category: string) {
   if (category === "All Updates") {
     return {};
   }
 
   const titles = CATEGORY_TITLE_ALIASES[category] ?? [category];
+  const matches = await prisma.category.findMany({
+    where: { title: { in: titles } },
+    select: { id: true },
+  });
+  const ids = matches.map((item) => item.id);
+
+  if (!ids.length) {
+    return {
+      Category: {
+        is: {
+          title: { in: titles },
+        },
+      },
+    };
+  }
 
   return {
-    Category: {
-      is: {
-        title: { in: titles },
-      },
-    },
+    OR: [
+      { categoryId: { in: ids } },
+      { categoryIds: { hasSome: ids } },
+    ],
   };
 }
 
@@ -83,17 +97,19 @@ export async function getUpdates({
 }: GetUpdatesParams = {}): Promise<UpdateListResponse> {
   await ensureLegacyPostsPublished();
 
+  const categoryFilter = await buildCategoryFilter(category);
+  const searchFilter = search
+    ? {
+        OR: [
+          { title: { contains: search } },
+          { description: { contains: search } },
+        ],
+      }
+    : {};
   const where = {
-    ...publishedPostWhere,
-    ...buildCategoryFilter(category),
-    ...(search
-      ? {
-          OR: [
-            { title: { contains: search } },
-            { description: { contains: search } },
-          ],
-        }
-      : {}),
+    AND: [publishedPostWhere, categoryFilter, searchFilter].filter(
+      (part) => Object.keys(part).length > 0
+    ),
   };
 
   const orderBy =

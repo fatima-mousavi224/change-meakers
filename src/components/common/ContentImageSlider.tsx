@@ -118,20 +118,25 @@ export default function ContentImageSlider({
           </div>
 
           {images.length > 1 ? (
-            <div className="absolute bottom-4 right-5 z-20 flex items-center gap-2 sm:bottom-5 sm:right-6">
-              {images.map((_, index) => (
-                <button
-                  key={index}
-                  type="button"
-                  onClick={() => setActiveIndex(index)}
-                  aria-label={`Go to slide ${index + 1}`}
-                  className={`rounded-full transition-all duration-300 ${
-                    index === activeIndex
-                      ? "size-3 bg-white"
-                      : "size-2 bg-white/40 hover:bg-white/70"
-                  }`}
+            <div className="absolute inset-x-3 bottom-3 z-20 flex items-center gap-3 sm:inset-x-5 sm:bottom-5">
+              <div
+                className="h-1 min-w-0 flex-1 overflow-hidden rounded-full bg-white/30"
+                aria-hidden
+              >
+                <div
+                  className="h-full rounded-full bg-white transition-[width] duration-300 ease-out"
+                  style={{
+                    width: `${((activeIndex + 1) / images.length) * 100}%`,
+                  }}
                 />
-              ))}
+              </div>
+              <p
+                className="shrink-0 rounded-full bg-black/45 px-2.5 py-1 font-plusJakartaSans text-[11px] font-medium tabular-nums text-white backdrop-blur-md sm:px-3 sm:text-[12px]"
+                aria-live="polite"
+              >
+                {String(activeIndex + 1).padStart(2, "0")} /{" "}
+                {String(images.length).padStart(2, "0")}
+              </p>
             </div>
           ) : null}
         </div>

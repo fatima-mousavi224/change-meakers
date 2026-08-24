@@ -2,7 +2,7 @@ export const siteConfig = {
   title: "Change Makers of the World",
   description:
     "A youth-led organization supporting girls' education, youth empowerment, and human rights in Afghanistan.",
-  url: "https://cmworld.org",
+  url: "https://www.cmworld.org",
   keywords: [
     "Change Makers of the World",
     "Change Makers",

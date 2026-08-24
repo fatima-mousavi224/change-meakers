@@ -2,7 +2,11 @@ import { NextResponse } from "next/server";
 
 
 
-import { postWriteSchema, resolvePostContent } from "@/lib/postValidation";
+import {
+  normalizePostCategoryIds,
+  postWriteSchema,
+  resolvePostContent,
+} from "@/lib/postValidation";
 import { assignPublicCode } from "@/lib/contentSlug";
 import prisma from "@/lib/prismaDB";
 
@@ -49,6 +53,10 @@ export async function POST(request: Request) {
 
 
     const data = parsed.data;
+    const categoryIds = normalizePostCategoryIds(
+      data.categoryIds,
+      data.categoryId,
+    );
 
     const { description, contentBlocks } = resolvePostContent(data);
 
@@ -75,7 +83,9 @@ export async function POST(request: Request) {
 
         authorImage: data.authorImage,
 
-        categoryId: data.categoryId,
+        categoryId: categoryIds[0],
+
+        categoryIds,
 
         postDate: formatDateToISOString(data.postDate),
 
@@ -120,16 +130,22 @@ export async function GET(request: Request) {
 
     const categoryWhere =
       categoryTitle && categoryTitle.trim() !== ""
-        ? buildCategoryFilter(categoryTitle)
+        ? await buildCategoryFilter(categoryTitle)
         : categoryId && categoryId.trim() !== ""
-          ? { categoryId }
+          ? {
+              OR: [
+                { categoryId },
+                { categoryIds: { has: categoryId } },
+              ],
+            }
           : {};
 
     await ensureLegacyPostsPublished();
 
     const where = {
-      ...categoryWhere,
-      ...publishedPostWhere,
+      AND: [categoryWhere, publishedPostWhere].filter(
+        (part) => Object.keys(part).length > 0
+      ),
     };
 
     const posts = await prisma.post.findMany({
