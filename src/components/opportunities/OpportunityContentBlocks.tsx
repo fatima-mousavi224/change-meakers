@@ -1,9 +1,12 @@
+import {
+  CONTENT_BLOCK_MEDIA_HEIGHT_CLASS,
+  CONTENT_BLOCK_MEDIA_RADIUS_CLASS,
+} from "@/constant/opportunityDetailLayout";
+import { textBlockBodyToHtml } from "@/constant/opportunityContentBlocks";
+import type { OpportunityContentBlock } from "@/constant/opportunityContentBlocks";
+import { getVideoEmbedUrl } from "@/utilities/getVideoEmbedUrl";
 import ContentBlockImage from "@/components/common/ContentBlockImage";
 import ContentImageSlider from "@/components/common/ContentImageSlider";
-import type { OpportunityContentBlock } from "@/constant/opportunityContentBlocks";
-import { textBlockBodyToHtml } from "@/constant/opportunityContentBlocks";
-import { CONTENT_BLOCK_MEDIA_HEIGHT_CLASS } from "@/constant/opportunityDetailLayout";
-import { getVideoEmbedUrl } from "@/utilities/getVideoEmbedUrl";
 
 type OpportunityContentBlocksProps = {
   blocks: OpportunityContentBlock[];
@@ -62,7 +65,9 @@ function VideoBlock({
 
   return (
     <figure className="w-full">
-      <div className={`${CONTENT_BLOCK_MEDIA_HEIGHT_CLASS} rounded-[20px] bg-black`}>
+      <div
+        className={`${CONTENT_BLOCK_MEDIA_HEIGHT_CLASS} ${CONTENT_BLOCK_MEDIA_RADIUS_CLASS} bg-black`}
+      >
         <iframe
           src={embedUrl}
           title={caption ?? "Opportunity video"}

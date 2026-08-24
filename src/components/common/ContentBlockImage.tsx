@@ -1,6 +1,9 @@
 "use client";
 
-import { CONTENT_BLOCK_MEDIA_HEIGHT_CLASS } from "@/constant/opportunityDetailLayout";
+import {
+  CONTENT_BLOCK_MEDIA_HEIGHT_CLASS,
+  CONTENT_BLOCK_MEDIA_RADIUS_CLASS,
+} from "@/constant/opportunityDetailLayout";
 import Image from "next/image";
 
 type ContentBlockImageProps = {
@@ -15,7 +18,9 @@ function isRemoteImage(src: string) {
 export default function ContentBlockImage({ src, caption }: ContentBlockImageProps) {
   return (
     <figure className="w-full">
-      <div className={`${CONTENT_BLOCK_MEDIA_HEIGHT_CLASS} rounded-[20px] bg-[#F2F4F7]`}>
+      <div
+        className={`${CONTENT_BLOCK_MEDIA_HEIGHT_CLASS} ${CONTENT_BLOCK_MEDIA_RADIUS_CLASS} bg-[#F2F4F7]`}
+      >
         <Image
           src={src}
           alt={caption ?? "Content image"}

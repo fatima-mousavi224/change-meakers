@@ -1,7 +1,10 @@
 "use client";
 
 import { motionEase } from "@/lib/motionPresets";
-import { CONTENT_BLOCK_MEDIA_HEIGHT_CLASS } from "@/constant/opportunityDetailLayout";
+import {
+  CONTENT_BLOCK_MEDIA_HEIGHT_CLASS,
+  CONTENT_BLOCK_MEDIA_RADIUS_CLASS,
+} from "@/constant/opportunityDetailLayout";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import { motion, useReducedMotion } from "framer-motion";
 import Image from "next/image";
@@ -69,7 +72,9 @@ export default function ContentImageSlider({
   return (
     <figure className="w-full">
       <div className="relative w-full">
-        <div className="relative overflow-hidden rounded-[20px] shadow-md">
+        <div
+          className={`relative overflow-hidden shadow-md ${CONTENT_BLOCK_MEDIA_RADIUS_CLASS}`}
+        >
           <div
             className={CONTENT_BLOCK_MEDIA_HEIGHT_CLASS}
             onTouchStart={handleTouchStart}
