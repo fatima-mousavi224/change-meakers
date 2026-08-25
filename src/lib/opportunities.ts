@@ -1,8 +1,10 @@
 import {
   OPPORTUNITIES_PER_PAGE,
+  OPPORTUNITY_SOURCE_CMW,
   type OpportunityItem,
   type OpportunityListResponse,
   type OpportunitySort,
+  type OpportunitySourceFilter,
 } from "@/constant/opportunities";
 import {
   legacyContentToBlocks,
@@ -23,6 +25,7 @@ type GetOpportunitiesParams = {
   search?: string;
   category?: string;
   location?: string;
+  opportunitySource?: OpportunitySourceFilter;
   sort?: OpportunitySort;
 };
 
@@ -44,6 +47,7 @@ function serializeOpportunity(
     applicationUrl: string | null;
     resourceProvider: string | null;
     mainSource: string | null;
+    opportunitySource?: string | null;
     postedDate: Date | null;
     published: boolean;
     createdAt: Date;
@@ -73,6 +77,7 @@ function serializeOpportunity(
     applicationUrl: opportunity.applicationUrl,
     resourceProvider: opportunity.resourceProvider,
     mainSource: opportunity.mainSource,
+    opportunitySource: opportunity.opportunitySource ?? null,
     postedDate: opportunity.postedDate?.toISOString() ?? null,
     published: opportunity.published,
     createdAt: opportunity.createdAt.toISOString(),
@@ -138,22 +143,41 @@ export async function getOpportunities({
   search = "",
   category = "All Opportunities",
   location = "All Locations",
+  opportunitySource = "All Opportunities",
   sort = "recent",
 }: GetOpportunitiesParams = {}): Promise<OpportunityListResponse> {
+  const sourceFilter =
+    opportunitySource === "All Opportunities"
+      ? {}
+      : opportunitySource === OPPORTUNITY_SOURCE_CMW
+        ? {
+            OR: [
+              { opportunitySource: OPPORTUNITY_SOURCE_CMW },
+              { opportunitySource: null },
+              { opportunitySource: { isSet: false } },
+            ],
+          }
+        : { opportunitySource };
+
   const where = {
-    published: true,
-    ...(category !== "All Opportunities" ? { category } : {}),
-    ...(location !== "All Locations" ? { location } : {}),
-    ...(search
-      ? {
-          OR: [
-            { title: { contains: search } },
-            { excerpt: { contains: search } },
-            { content: { contains: search } },
-            { location: { contains: search } },
-          ],
-        }
-      : {}),
+    AND: [
+      { published: true },
+      ...(category !== "All Opportunities" ? [{ category }] : []),
+      ...(location !== "All Locations" ? [{ location }] : []),
+      ...(Object.keys(sourceFilter).length ? [sourceFilter] : []),
+      ...(search
+        ? [
+            {
+              OR: [
+                { title: { contains: search } },
+                { excerpt: { contains: search } },
+                { content: { contains: search } },
+                { location: { contains: search } },
+              ],
+            },
+          ]
+        : []),
+    ],
   };
 
   const orderBy = getOpportunityOrderBy(sort);

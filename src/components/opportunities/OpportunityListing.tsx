@@ -30,7 +30,13 @@ export default function OpportunityListing() {
 
   useEffect(() => {
     setPage(1);
-  }, [filters.search, filters.sort, filters.category, filters.location]);
+  }, [
+    filters.search,
+    filters.sort,
+    filters.opportunitySource,
+    filters.category,
+    filters.location,
+  ]);
 
   useEffect(() => {
     const controller = new AbortController();
@@ -44,6 +50,7 @@ export default function OpportunityListing() {
         search: filters.search,
         category: filters.category,
         location: filters.location,
+        opportunitySource: filters.opportunitySource,
         sort: filters.sort,
       });
 

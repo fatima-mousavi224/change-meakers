@@ -47,12 +47,19 @@ function normalizeExternalUrl(url: string) {
 function DetailField({
   label,
   children,
+  className,
 }: {
   label: string;
   children: React.ReactNode;
+  className?: string;
 }) {
   return (
-    <p className="font-plusJakartaSans text-[15px] leading-relaxed text-white sm:text-[16px]">
+    <p
+      className={cn(
+        "min-w-0 max-w-full break-words font-plusJakartaSans text-[15px] leading-relaxed text-white sm:text-[16px]",
+        className,
+      )}
+    >
       <span className="font-bold">{label}: </span>
       {children}
     </p>
@@ -108,7 +115,7 @@ export default function OpportunityDetailHero({
             {opportunity.excerpt}
           </p>
 
-          <div className="mt-10 flex flex-col gap-3 sm:gap-4 lg:flex-row lg:flex-wrap lg:gap-x-10">
+          <div className="mt-10 flex min-w-0 flex-col gap-3 sm:gap-4 lg:flex-row lg:flex-wrap lg:gap-x-10">
             {opportunity.resourceProvider ? (
               <DetailField label="Resource Provider">
                 {opportunity.resourceProvider}
@@ -132,12 +139,12 @@ export default function OpportunityDetailHero({
             </DetailField>
 
             {applicationUrl ? (
-              <DetailField label="Application URL">
+              <DetailField label="Application URL" className="w-full lg:basis-full">
                 <a
                   href={applicationUrl}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="underline underline-offset-2 transition-opacity hover:opacity-80"
+                  className="break-all underline underline-offset-2 transition-opacity hover:opacity-80"
                 >
                   {formatSourceLabel(applicationUrl)}
                 </a>
@@ -145,12 +152,12 @@ export default function OpportunityDetailHero({
             ) : null}
 
             {mainSource ? (
-              <DetailField label="Main Source">
+              <DetailField label="Main Source" className="w-full lg:basis-full">
                 <a
                   href={mainSource}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="underline underline-offset-2 transition-opacity hover:opacity-80"
+                  className="break-all underline underline-offset-2 transition-opacity hover:opacity-80"
                 >
                   {formatSourceLabel(mainSource)}
                 </a>

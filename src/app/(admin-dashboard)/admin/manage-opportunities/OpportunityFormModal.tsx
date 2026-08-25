@@ -4,6 +4,8 @@ import LinearWithValueLabel from "@/components/common/LinearProgressWithLabel";
 import {
   OPPORTUNITY_CATEGORIES,
   OPPORTUNITY_LOCATIONS,
+  OPPORTUNITY_SOURCES,
+  OPPORTUNITY_SOURCE_CMW,
 } from "@/constant/opportunities";
 import type { OpportunityContentBlock } from "@/constant/opportunityContentBlocks";
 import {
@@ -177,6 +179,7 @@ export default function OpportunityFormModal({
           applicationUrl: "",
           resourceProvider: "",
           mainSource: "",
+          opportunitySource: OPPORTUNITY_SOURCE_CMW,
           published: true,
         });
         resetImages();
@@ -203,6 +206,8 @@ export default function OpportunityFormModal({
           applicationUrl: data.applicationUrl || "",
           resourceProvider: data.resourceProvider || "",
           mainSource: data.mainSource || "",
+          opportunitySource:
+            data.opportunitySource || OPPORTUNITY_SOURCE_CMW,
           published: Boolean(data.published),
         });
 
@@ -415,6 +420,7 @@ export default function OpportunityFormModal({
         applicationUrl: formData.applicationUrl || null,
         resourceProvider: formData.resourceProvider || null,
         mainSource: formData.mainSource || null,
+        opportunitySource: formData.opportunitySource,
         published: Boolean(formData.published),
       };
 
@@ -561,6 +567,22 @@ export default function OpportunityFormModal({
                   onChange={setContentBlocks}
                   onUploadImage={uploadBlockImage}
                 />
+
+                <div>
+                  <label className="block text-sm font-medium text-gray-700">
+                    Opportunity Source
+                  </label>
+                  <select
+                    {...register("opportunitySource", { required: true })}
+                    className="mt-1 w-full rounded-md border border-gray-300 px-3 py-2"
+                  >
+                    {OPPORTUNITY_SOURCES.map((source) => (
+                      <option key={source} value={source}>
+                        {source}
+                      </option>
+                    ))}
+                  </select>
+                </div>
 
                 <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
                   <div>

@@ -61,6 +61,10 @@ export const opportunityWriteSchema = z
     applicationUrl: z.string().optional().nullable(),
     resourceProvider: z.string().optional().nullable(),
     mainSource: z.string().optional().nullable(),
+    opportunitySource: z.enum([
+      "Change Makers of the World",
+      "External Organization",
+    ]),
     postedDate: z.string().optional().nullable(),
     published: z.boolean().optional(),
   })

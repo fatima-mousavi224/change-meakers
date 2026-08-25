@@ -7,69 +7,47 @@ import { useState } from "react";
 
 
 import {
-
   OPPORTUNITY_CATEGORIES,
-
   OPPORTUNITY_LOCATIONS,
-
   OPPORTUNITY_SORT_OPTIONS,
-
+  OPPORTUNITY_SOURCE_FILTER_OPTIONS,
   type OpportunityCategory,
-
   type OpportunityLocation,
-
   type OpportunitySort,
-
+  type OpportunitySourceFilter,
 } from "@/constant/opportunities";
-
 import { cn } from "@/utilities/cn";
-
 import { ChevronDownIcon, MagnifyingGlassIcon } from "@heroicons/react/24/outline";
 
-
-
 export type OpportunityFiltersState = {
-
   search: string;
-
   sort: OpportunitySort;
-
+  opportunitySource: OpportunitySourceFilter;
   category: OpportunityCategory;
-
   location: OpportunityLocation;
-
 };
-
-
 
 type OpportunityFiltersProps = {
-
   filters: OpportunityFiltersState;
-
   onChange: (filters: OpportunityFiltersState) => void;
-
   onReset: () => void;
-
   layout?: "sidebar" | "mobile";
-
 };
 
-
-
-type OpenPanel = "sort" | "category" | "location" | null;
-
-
+type OpenPanel = "sort" | "source" | "category" | "location" | null;
 
 function getSortLabel(sort: OpportunitySort) {
-
   return (
-
     OPPORTUNITY_SORT_OPTIONS.find((option) => option.value === sort)?.label ??
-
     "Newest First"
-
   );
+}
 
+function getSourceLabel(source: OpportunitySourceFilter) {
+  return (
+    OPPORTUNITY_SOURCE_FILTER_OPTIONS.find((option) => option.value === source)
+      ?.label ?? "All Opportunities"
+  );
 }
 
 
@@ -384,6 +362,53 @@ export default function OpportunityFilters({
 
 
 
+  const sourceField = (
+
+    <ExpandableFilterField
+
+      label="Opportunity Source"
+
+      value={getSourceLabel(filters.opportunitySource)}
+
+      isOpen={openPanel === "source"}
+
+      onToggle={() => togglePanel("source")}
+
+    >
+
+      <div className="mt-3 flex flex-col gap-2">
+        {OPPORTUNITY_SOURCE_FILTER_OPTIONS.map((option) => {
+          const isActive = filters.opportunitySource === option.value;
+
+          return (
+            <button
+              key={option.value}
+              type="button"
+              onClick={() => {
+                update({
+                  opportunitySource: option.value as OpportunitySourceFilter,
+                });
+                closePanels();
+              }}
+              className={cn(
+                "rounded-[10px] border px-4 py-3 text-left font-plusJakartaSans text-[14px] font-medium transition-colors",
+                isActive
+                  ? "border-primary-50 bg-primary-50 text-white"
+                  : "border-[#E4E7EC] bg-white text-[#252525] hover:border-[#D0D5DD]",
+              )}
+            >
+              {option.label}
+            </button>
+          );
+        })}
+      </div>
+
+    </ExpandableFilterField>
+
+  );
+
+
+
   const categoryField = (
 
     <ExpandableFilterField
@@ -492,6 +517,8 @@ export default function OpportunityFilters({
 
         <div className="space-y-4">
 
+          {sourceField}
+
           {sortField}
 
           {categoryField}
@@ -516,6 +543,8 @@ export default function OpportunityFilters({
 
         {searchField}
 
+        {sourceField}
+
         {sortField}
 
         {categoryField}
@@ -539,6 +568,8 @@ export const DEFAULT_OPPORTUNITY_FILTERS: OpportunityFiltersState = {
   search: "",
 
   sort: "recent",
+
+  opportunitySource: "All Opportunities",
 
   category: "All Opportunities",
 

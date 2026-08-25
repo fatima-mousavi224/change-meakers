@@ -9,6 +9,24 @@ export const OPPORTUNITY_CATEGORIES = [
   "Other Opportunities",
 ] as const;
 
+export const OPPORTUNITY_SOURCE_CMW = "Change Makers of the World";
+export const OPPORTUNITY_SOURCE_EXTERNAL = "External Organization";
+
+/** Values stored on opportunities (admin form). */
+export const OPPORTUNITY_SOURCES = [
+  OPPORTUNITY_SOURCE_CMW,
+  OPPORTUNITY_SOURCE_EXTERNAL,
+] as const;
+
+/**
+ * Public filter options. "Other Organizations" maps to External Organization.
+ */
+export const OPPORTUNITY_SOURCE_FILTER_OPTIONS = [
+  { value: "All Opportunities", label: "All Opportunities" },
+  { value: OPPORTUNITY_SOURCE_CMW, label: OPPORTUNITY_SOURCE_CMW },
+  { value: OPPORTUNITY_SOURCE_EXTERNAL, label: "Other Organizations" },
+] as const;
+
 export const OPPORTUNITY_LOCATIONS = [
   "All Locations",
   "Afghanistan",
@@ -25,6 +43,10 @@ export const OPPORTUNITY_SORT_OPTIONS = [
 ] as const;
 
 export type OpportunityCategory = (typeof OPPORTUNITY_CATEGORIES)[number];
+export type OpportunitySource = (typeof OPPORTUNITY_SOURCES)[number];
+export type OpportunitySourceFilter =
+  | "All Opportunities"
+  | OpportunitySource;
 export type OpportunityLocation = (typeof OPPORTUNITY_LOCATIONS)[number];
 export type OpportunitySort = (typeof OPPORTUNITY_SORT_OPTIONS)[number]["value"];
 
@@ -51,6 +73,7 @@ export type OpportunityItem = {
   applicationUrl: string | null;
   resourceProvider: string | null;
   mainSource: string | null;
+  opportunitySource: string | null;
   postedDate: string | null;
   published: boolean;
   createdAt: string;

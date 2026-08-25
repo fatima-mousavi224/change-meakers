@@ -402,6 +402,7 @@ model Opportunity {
   applicationUrl   String?
   resourceProvider String?
   mainSource       String?
+  opportunitySource String?
   postedDate       DateTime?
   published        Boolean   @default(true)
   createdAt        DateTime  @default(now())
