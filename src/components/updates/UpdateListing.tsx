@@ -2,9 +2,11 @@
 
 import { useEffect, useState } from "react";
 
+import ListingViewControls, {
+  type ListingViewMode,
+} from "@/components/common/ListingViewControls";
 import SiteContainer from "@/components/common/SiteContainer";
 import StaggerReveal, { StaggerItem } from "@/components/common/StaggerReveal";
-import OpportunityPagination from "@/components/opportunities/OpportunityPagination";
 import {
   UPDATES_PER_PAGE,
   type UpdateListResponse,
@@ -15,11 +17,14 @@ import UpdateFilters, {
 } from "./UpdateFilters";
 import UpdateListingCard from "./UpdateListingCard";
 
+const SHOW_ALL_LIMIT = 200;
+
 export default function UpdateListing() {
   const [filters, setFilters] = useState<UpdateFiltersState>(
     DEFAULT_UPDATE_FILTERS,
   );
   const [page, setPage] = useState(1);
+  const [viewMode, setViewMode] = useState<ListingViewMode>("pages");
   const [data, setData] = useState<UpdateListResponse>({
     items: [],
     total: 0,
@@ -30,6 +35,7 @@ export default function UpdateListing() {
 
   useEffect(() => {
     setPage(1);
+    setViewMode("pages");
   }, [filters.search, filters.sort, filters.category]);
 
   useEffect(() => {
@@ -39,8 +45,11 @@ export default function UpdateListing() {
       setLoading(true);
 
       const params = new URLSearchParams({
-        page: String(page),
-        limit: String(UPDATES_PER_PAGE),
+        page: viewMode === "all" ? "1" : String(page),
+        limit:
+          viewMode === "all"
+            ? String(SHOW_ALL_LIMIT)
+            : String(UPDATES_PER_PAGE),
         search: filters.search,
         category: filters.category,
         sort: filters.sort,
@@ -74,11 +83,19 @@ export default function UpdateListing() {
       controller.abort();
       clearTimeout(timeout);
     };
-  }, [filters, page]);
+  }, [filters, page, viewMode]);
 
   const handleReset = () => {
     setFilters(DEFAULT_UPDATE_FILTERS);
     setPage(1);
+    setViewMode("pages");
+  };
+
+  const handleModeChange = (mode: ListingViewMode) => {
+    setViewMode(mode);
+    if (mode === "pages") {
+      setPage(1);
+    }
   };
 
   return (
@@ -97,7 +114,7 @@ export default function UpdateListing() {
           </p>
         ) : data.items.length ? (
           <StaggerReveal
-            key={data.items.map((update) => update.id).join("-")}
+            key={`${viewMode}-${data.items.map((update) => update.id).join("-")}`}
             onMount
             className="mt-6 space-y-6"
           >
@@ -128,7 +145,7 @@ export default function UpdateListing() {
             </p>
           ) : data.items.length ? (
             <StaggerReveal
-              key={data.items.map((update) => update.id).join("-")}
+              key={`${viewMode}-${data.items.map((update) => update.id).join("-")}`}
               onMount
               className="space-y-6"
             >
@@ -146,11 +163,16 @@ export default function UpdateListing() {
         </div>
       </div>
 
-      {!loading && data.totalPages > 1 ? (
+      {!loading ? (
         <div className="mt-10 lg:ml-[352px]">
-          <OpportunityPagination
+          <ListingViewControls
+            mode={viewMode}
             page={data.page}
             totalPages={data.totalPages}
+            totalItems={data.total}
+            itemLabel="updates"
+            loading={loading}
+            onModeChange={handleModeChange}
             onPageChange={setPage}
           />
         </div>

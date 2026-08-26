@@ -2,6 +2,9 @@
 
 import { useEffect, useState } from "react";
 
+import ListingViewControls, {
+  type ListingViewMode,
+} from "@/components/common/ListingViewControls";
 import SiteContainer from "@/components/common/SiteContainer";
 import StaggerReveal, { StaggerItem } from "@/components/common/StaggerReveal";
 import {
@@ -13,13 +16,15 @@ import OpportunityFilters, {
   DEFAULT_OPPORTUNITY_FILTERS,
   type OpportunityFiltersState,
 } from "./OpportunityFilters";
-import OpportunityPagination from "./OpportunityPagination";
+
+const SHOW_ALL_LIMIT = 200;
 
 export default function OpportunityListing() {
   const [filters, setFilters] = useState<OpportunityFiltersState>(
     DEFAULT_OPPORTUNITY_FILTERS,
   );
   const [page, setPage] = useState(1);
+  const [viewMode, setViewMode] = useState<ListingViewMode>("pages");
   const [data, setData] = useState<OpportunityListResponse>({
     items: [],
     total: 0,
@@ -30,6 +35,7 @@ export default function OpportunityListing() {
 
   useEffect(() => {
     setPage(1);
+    setViewMode("pages");
   }, [
     filters.search,
     filters.sort,
@@ -45,8 +51,11 @@ export default function OpportunityListing() {
       setLoading(true);
 
       const params = new URLSearchParams({
-        page: String(page),
-        limit: String(OPPORTUNITIES_PER_PAGE),
+        page: viewMode === "all" ? "1" : String(page),
+        limit:
+          viewMode === "all"
+            ? String(SHOW_ALL_LIMIT)
+            : String(OPPORTUNITIES_PER_PAGE),
         search: filters.search,
         category: filters.category,
         location: filters.location,
@@ -82,11 +91,19 @@ export default function OpportunityListing() {
       controller.abort();
       clearTimeout(timeout);
     };
-  }, [filters, page]);
+  }, [filters, page, viewMode]);
 
   const handleReset = () => {
     setFilters(DEFAULT_OPPORTUNITY_FILTERS);
     setPage(1);
+    setViewMode("pages");
+  };
+
+  const handleModeChange = (mode: ListingViewMode) => {
+    setViewMode(mode);
+    if (mode === "pages") {
+      setPage(1);
+    }
   };
 
   return (
@@ -105,7 +122,7 @@ export default function OpportunityListing() {
           </p>
         ) : data.items.length ? (
           <StaggerReveal
-            key={data.items.map((item) => item.id).join("-")}
+            key={`${viewMode}-${data.items.map((item) => item.id).join("-")}`}
             onMount
             className="mt-6 space-y-6"
           >
@@ -139,7 +156,7 @@ export default function OpportunityListing() {
             </p>
           ) : data.items.length ? (
             <StaggerReveal
-              key={data.items.map((item) => item.id).join("-")}
+              key={`${viewMode}-${data.items.map((item) => item.id).join("-")}`}
               onMount
               className="space-y-6"
             >
@@ -157,11 +174,16 @@ export default function OpportunityListing() {
         </div>
       </div>
 
-      {!loading && data.totalPages > 1 ? (
+      {!loading ? (
         <div className="mt-10 lg:ml-[352px]">
-          <OpportunityPagination
+          <ListingViewControls
+            mode={viewMode}
             page={data.page}
             totalPages={data.totalPages}
+            totalItems={data.total}
+            itemLabel="opportunities"
+            loading={loading}
+            onModeChange={handleModeChange}
             onPageChange={setPage}
           />
         </div>

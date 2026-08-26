@@ -2,6 +2,7 @@ import { put } from "@vercel/blob";
 import { mkdir, writeFile } from "fs/promises";
 import path from "path";
 
+import { backupImageToGoogleDrive } from "@/lib/googleDriveBackup";
 import sharp from "sharp";
 
 const ALLOWED_TYPES = new Set([
@@ -108,6 +109,25 @@ async function saveToLocalDisk(
   return `/uploads/${safeFolder}/${fileName}`;
 }
 
+async function mirrorToBackupStorage(
+  optimized: Buffer,
+  safeFolder: string,
+  fileName: string,
+) {
+  try {
+    const backupUrl = await backupImageToGoogleDrive(
+      optimized,
+      safeFolder,
+      fileName,
+    );
+    if (backupUrl) {
+      console.info("Image backed up to Google Drive:", backupUrl);
+    }
+  } catch (error) {
+    console.error("Google Drive backup failed (primary upload succeeded):", error);
+  }
+}
+
 export async function saveUploadedImage(
   file: File,
   folder = "uploads"
@@ -120,9 +140,12 @@ export async function saveUploadedImage(
     throw new Error("Invalid file type. Use JPG, PNG, WEBP, or GIF.");
   }
 
+  const optimized = await optimizeImage(file);
+
   if (canUseVercelBlob()) {
-    const optimized = await optimizeImage(file);
-    return saveToBlob(optimized, safeFolder, fileName);
+    const primaryUrl = await saveToBlob(optimized, safeFolder, fileName);
+    void mirrorToBackupStorage(optimized, safeFolder, fileName);
+    return primaryUrl;
   }
 
   if (process.env.VERCEL === "1") {
@@ -132,6 +155,7 @@ export async function saveUploadedImage(
   }
 
   // Local dev only — production always uses Vercel Blob (see canUseVercelBlob).
-  const optimized = await optimizeImage(file);
-  return saveToLocalDisk(optimized, safeFolder, fileName);
+  const primaryUrl = await saveToLocalDisk(optimized, safeFolder, fileName);
+  void mirrorToBackupStorage(optimized, safeFolder, fileName);
+  return primaryUrl;
 }
