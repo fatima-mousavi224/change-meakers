@@ -537,7 +537,7 @@ export default function OpportunityFilters({
 
   return (
 
-    <aside className="w-full shrink-0 rounded-[16px] border border-[#E8E8EA] bg-[#FAFAFA] px-4 pb-4 pt-6 lg:w-[320px]">
+    <aside className="w-full shrink-0 rounded-[16px] border border-[#E8E8EA] bg-[#FAFAFA] px-4 pb-4 pt-6 lg:sticky lg:top-6 lg:z-10 lg:w-[320px] lg:self-start lg:max-h-[calc(100vh-1.5rem)] lg:overflow-y-auto">
 
       <div className="flex flex-col gap-8">
 

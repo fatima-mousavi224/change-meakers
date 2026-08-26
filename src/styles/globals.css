@@ -426,6 +426,17 @@ body::-webkit-scrollbar {
   word-break: break-word;
 }
 
+.content-rich-text[dir="rtl"] {
+  text-align: right;
+  line-height: 1.9;
+}
+
+.content-rich-text[dir="rtl"] ul,
+.content-rich-text[dir="rtl"] ol {
+  padding-left: 0;
+  padding-inline-start: 1.5rem;
+}
+
 .content-block-tiptap .ProseMirror h1,
 .content-rich-text h1 {
   display: block;

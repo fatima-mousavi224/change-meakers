@@ -32,15 +32,15 @@ export default function OpportunityPagination({
 
   return (
     <nav
-      aria-label="Opportunities pagination"
-      className="flex items-center justify-center gap-2"
+      aria-label="Pagination"
+      className="inline-flex items-center gap-1 rounded-full border border-[#E4E7EC] bg-white p-1.5 shadow-sm"
     >
       <button
         type="button"
         aria-label="Previous page"
         disabled={page <= 1}
         onClick={() => onPageChange(page - 1)}
-        className="flex size-9 items-center justify-center rounded-[8px] border border-[#D0D5DD] bg-white text-[#252525] transition-colors disabled:cursor-not-allowed disabled:opacity-40"
+        className="flex size-9 items-center justify-center rounded-full text-[#667085] transition-colors hover:bg-[#F2F4F7] hover:text-[#252525] disabled:cursor-not-allowed disabled:opacity-35"
       >
         <ChevronLeftIcon className="size-4" />
       </button>
@@ -49,9 +49,9 @@ export default function OpportunityPagination({
         item === "ellipsis" ? (
           <span
             key={`ellipsis-${index}`}
-            className="px-1 font-plusJakartaSans text-[14px] text-[#667085]"
+            className="flex size-9 items-center justify-center font-plusJakartaSans text-[13px] text-[#98A2B3]"
           >
-            ...
+            …
           </span>
         ) : (
           <button
@@ -60,10 +60,10 @@ export default function OpportunityPagination({
             aria-current={item === page ? "page" : undefined}
             onClick={() => onPageChange(item)}
             className={cn(
-              "flex size-9 items-center justify-center rounded-[8px] font-plusJakartaSans text-[14px] font-medium transition-colors",
+              "flex size-9 items-center justify-center rounded-full font-plusJakartaSans text-[14px] font-semibold transition-colors",
               item === page
-                ? "bg-primary-50 text-white"
-                : "border border-[#D0D5DD] bg-white text-[#252525] hover:border-primary-50",
+                ? "bg-primary-50 text-white shadow-sm"
+                : "text-[#344054] hover:bg-[#F2F4F7]",
             )}
           >
             {item}
@@ -76,7 +76,7 @@ export default function OpportunityPagination({
         aria-label="Next page"
         disabled={page >= totalPages}
         onClick={() => onPageChange(page + 1)}
-        className="flex size-9 items-center justify-center rounded-[8px] border border-[#D0D5DD] bg-white text-[#252525] transition-colors disabled:cursor-not-allowed disabled:opacity-40"
+        className="flex size-9 items-center justify-center rounded-full text-[#667085] transition-colors hover:bg-[#F2F4F7] hover:text-[#252525] disabled:cursor-not-allowed disabled:opacity-35"
       >
         <ChevronRightIcon className="size-4" />
       </button>

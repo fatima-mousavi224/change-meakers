@@ -5,7 +5,9 @@ import SiteContainer from "@/components/common/SiteContainer";
 import type { OpportunityItem } from "@/constant/opportunities";
 import { OPPORTUNITIES_BASE_PATH } from "@/constant/opportunities";
 import { OPPORTUNITY_DETAIL_SECTION_CLASS } from "@/constant/opportunityDetailLayout";
+import { dariPashtoFontClassName } from "@/lib/dariPashtoFont";
 import { cn } from "@/utilities/cn";
+import { getTextDirection } from "@/utilities/textDirection";
 
 type OpportunityDetailHeroProps = {
   opportunity: OpportunityItem;
@@ -77,6 +79,10 @@ export default function OpportunityDetailHero({
     ? normalizeExternalUrl(opportunity.mainSource)
     : null;
   const deadlineExpired = isDeadlineExpired(opportunity.deadline);
+  const titleDirection = getTextDirection(opportunity.title);
+  const excerptDirection = getTextDirection(opportunity.excerpt);
+  const isRtlTitle = titleDirection === "rtl";
+  const isRtlExcerpt = excerptDirection === "rtl";
 
   return (
     <section className="relative overflow-hidden">
@@ -98,7 +104,7 @@ export default function OpportunityDetailHero({
             {opportunity.category}
           </p>
 
-          <div className="mt-5 border-t border-white" />
+          <div className="mt-5 border-t border-white/80" />
 
           <time
             dateTime={postedDate}
@@ -107,13 +113,39 @@ export default function OpportunityDetailHero({
             {formatPostedDate(postedDate)}
           </time>
 
-          <h1 className="mt-5 max-w-5xl font-plusJakartaSans text-[30px] font-bold leading-[1.2] text-white sm:text-[36px] lg:text-[48px]">
+          <h1
+            dir={titleDirection}
+            lang={isRtlTitle ? "fa" : undefined}
+            className={cn(
+              "mt-8 max-w-5xl font-bold text-white sm:mt-10",
+              isRtlTitle
+                ? cn(
+                    dariPashtoFontClassName,
+                    "text-left text-[28px] font-semibold leading-[1.65] sm:text-[36px] sm:leading-[1.7] lg:text-[44px] lg:leading-[1.75]",
+                  )
+                : "font-plusJakartaSans text-[30px] leading-[1.2] sm:text-[36px] lg:text-[48px]",
+            )}
+          >
             {opportunity.title}
           </h1>
 
-          <p className="mt-5 max-w-4xl font-plusJakartaSans text-[16px] leading-relaxed text-white/90 sm:text-[20px]">
-            {opportunity.excerpt}
-          </p>
+          {opportunity.excerpt ? (
+            <p
+              dir={excerptDirection}
+              lang={isRtlExcerpt ? "fa" : undefined}
+              className={cn(
+                "mt-5 max-w-5xl text-white/90",
+                isRtlExcerpt
+                  ? cn(
+                      dariPashtoFontClassName,
+                      "text-left text-[16px] leading-[1.9] sm:text-[18px] sm:leading-[1.95]",
+                    )
+                  : "font-plusJakartaSans text-[16px] leading-relaxed sm:text-[20px]",
+              )}
+            >
+              {opportunity.excerpt}
+            </p>
+          ) : null}
 
           <div className="mt-10 flex min-w-0 flex-col gap-3 sm:gap-4 lg:flex-row lg:flex-wrap lg:gap-x-10">
             {opportunity.resourceProvider ? (
@@ -129,7 +161,7 @@ export default function OpportunityDetailHero({
                 className={cn(
                   deadlineExpired
                     ? "font-medium text-[#FF4D4F]"
-                    : "text-white/90"
+                    : "text-white/90",
                 )}
               >
                 {deadlineExpired
