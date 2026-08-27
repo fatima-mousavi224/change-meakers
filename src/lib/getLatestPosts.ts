@@ -24,7 +24,7 @@ async function fetchPosts(
   });
 }
 
-export async function getLatestPosts(limit = 3) {
+export async function getLatestPosts(limit?: number) {
   if (!process.env.DATABASE_URL) {
     return [];
   }

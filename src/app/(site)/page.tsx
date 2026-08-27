@@ -14,7 +14,7 @@ import type { Metadata } from "next";
 export const metadata: Metadata = buildHomeShareMetadata();
 
 export default async function HomePage() {
-  const posts = await getLatestPosts(3);
+  const posts = await getLatestPosts();
 
   return (
     <main>
