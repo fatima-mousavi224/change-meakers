@@ -1,3 +1,5 @@
+
+
 "use client";
 
 import NoDataMessage from "@/components/common/NoDataMessage";
@@ -16,7 +18,6 @@ const MOBILE_GAP_PX = 16;
 const DESKTOP_GAP_PX = 20;
 const DESKTOP_CARDS_PER_PAGE = 3;
 const DESKTOP_PAGE_STEP = 1;
-const DESKTOP_DRAG_THRESHOLD_PX = 8;
 
 type LatestUpdatesProps = {
   posts: UpdatePost[];
@@ -52,15 +53,16 @@ export default function LatestUpdates({
   const [currentPage, setCurrentPage] = useState(0);
   const [isMobile, setIsMobile] = useState(false);
   const [isPaused, setIsPaused] = useState(false);
-  const [desktopStepPx, setDesktopStepPx] = useState(0);
   const [desktopCardWidthPx, setDesktopCardWidthPx] = useState(0);
-  const [dragOffsetPx, setDragOffsetPx] = useState(0);
-  const [isDraggingDesktop, setIsDraggingDesktop] = useState(false);
-  const mobileScrollRef = useRef<HTMLDivElement>(null);
-  const desktopViewportRef = useRef<HTMLDivElement>(null);
+
+  const scrollRef = useRef<HTMLDivElement>(null);
   const isSyncingScrollRef = useRef(false);
-  const desktopDragRef = useRef({ startX: 0, active: false });
-  const suppressClickRef = useRef(false);
+  
+  // Drag-to-scroll state for desktop
+  const isMouseDownRef = useRef(false);
+  const startXRef = useRef(0);
+  const scrollLeftRef = useRef(0);
+  const hasDraggedRef = useRef(false);
 
   useEffect(() => {
     setAllPosts(posts);
@@ -111,7 +113,6 @@ export default function LatestUpdates({
 
   const useCarousel =
     viewAllMode === "link" && displayPosts.length > DESKTOP_CARDS_PER_PAGE;
-  const useDesktopSlider = useCarousel && !isMobile;
 
   useEffect(() => {
     const mediaQuery = window.matchMedia(
@@ -125,11 +126,12 @@ export default function LatestUpdates({
     return () => mediaQuery.removeEventListener("change", updateLayout);
   }, []);
 
+  // Measure desktop card width dynamically
   useEffect(() => {
-    if (!useDesktopSlider || !desktopViewportRef.current) return;
+    if (!useCarousel || isMobile || !scrollRef.current) return;
 
     const measureDesktopTrack = () => {
-      const viewport = desktopViewportRef.current;
+      const viewport = scrollRef.current;
       if (!viewport) return;
 
       const viewportWidth = viewport.offsetWidth;
@@ -139,16 +141,15 @@ export default function LatestUpdates({
         DESKTOP_CARDS_PER_PAGE;
 
       setDesktopCardWidthPx(cardWidth);
-      setDesktopStepPx(DESKTOP_PAGE_STEP * (cardWidth + DESKTOP_GAP_PX));
     };
 
     measureDesktopTrack();
 
     const observer = new ResizeObserver(measureDesktopTrack);
-    observer.observe(desktopViewportRef.current);
+    observer.observe(scrollRef.current);
 
     return () => observer.disconnect();
-  }, [useDesktopSlider, displayPosts.length]);
+  }, [useCarousel, isMobile, displayPosts.length]);
 
   const totalPages = isMobile
     ? displayPosts.length
@@ -158,6 +159,7 @@ export default function LatestUpdates({
     setCurrentPage((page) => Math.min(page, Math.max(totalPages - 1, 0)));
   }, [totalPages]);
 
+  // Auto-play timer
   useEffect(() => {
     if (!useCarousel || totalPages <= 1 || isPaused) return;
 
@@ -168,10 +170,11 @@ export default function LatestUpdates({
     return () => clearInterval(interval);
   }, [useCarousel, totalPages, isPaused]);
 
+  // Sync scroll position with state on manual drag / scroll
   useEffect(() => {
-    if (!useCarousel || !isMobile || !mobileScrollRef.current) return;
+    if (!useCarousel || !scrollRef.current) return;
 
-    const container = mobileScrollRef.current;
+    const container = scrollRef.current;
 
     const handleScroll = () => {
       if (isSyncingScrollRef.current) return;
@@ -179,8 +182,9 @@ export default function LatestUpdates({
       const card = container.querySelector<HTMLElement>("[data-update-slide]");
       if (!card) return;
 
-      const slideStride = card.offsetWidth + MOBILE_GAP_PX;
-      const nextPage = Math.round(container.scrollLeft / slideStride);
+      const gap = isMobile ? MOBILE_GAP_PX : DESKTOP_GAP_PX;
+      const stride = isMobile ? card.offsetWidth + gap : card.offsetWidth + gap;
+      const nextPage = Math.round(container.scrollLeft / stride);
       const clampedPage = Math.max(0, Math.min(nextPage, totalPages - 1));
 
       setCurrentPage((page) => (page === clampedPage ? page : clampedPage));
@@ -191,14 +195,17 @@ export default function LatestUpdates({
     return () => container.removeEventListener("scroll", handleScroll);
   }, [useCarousel, isMobile, totalPages]);
 
+  // Programmatically scroll when currentPage updates (e.g. pagination dots or auto-play)
   useEffect(() => {
-    if (!useCarousel || !isMobile || !mobileScrollRef.current) return;
+    if (!useCarousel || !scrollRef.current) return;
 
-    const container = mobileScrollRef.current;
+    const container = scrollRef.current;
     const card = container.querySelector<HTMLElement>("[data-update-slide]");
     if (!card) return;
 
-    const targetLeft = currentPage * (card.offsetWidth + MOBILE_GAP_PX);
+    const gap = isMobile ? MOBILE_GAP_PX : DESKTOP_GAP_PX;
+    const targetLeft = currentPage * (card.offsetWidth + gap);
+
     if (Math.abs(container.scrollLeft - targetLeft) <= 2) return;
 
     isSyncingScrollRef.current = true;
@@ -214,82 +221,38 @@ export default function LatestUpdates({
     return () => window.clearTimeout(timeout);
   }, [currentPage, isMobile, useCarousel]);
 
-  const getDesktopTranslatePx = () => {
-    const maxOffset = Math.max(0, (totalPages - 1) * desktopStepPx);
-    const rawOffset = currentPage * desktopStepPx - dragOffsetPx;
-
-    return Math.max(0, Math.min(maxOffset, rawOffset));
-  };
-
-  const handleDesktopPointerDown = (
-    event: React.PointerEvent<HTMLDivElement>,
-  ) => {
-    if (!useDesktopSlider || event.button !== 0 || desktopStepPx <= 0) return;
-
-    const target = event.target as HTMLElement;
-    if (target.closest("a, button")) return;
-
-    desktopDragRef.current = {
-      startX: event.clientX,
-      active: true,
-    };
-    suppressClickRef.current = false;
-    setIsDraggingDesktop(true);
-    setDragOffsetPx(0);
+  // Mouse drag-to-scroll handlers for desktop
+  const handleMouseDown = (e: React.MouseEvent<HTMLDivElement>) => {
+    if (!scrollRef.current) return;
+    isMouseDownRef.current = true;
+    hasDraggedRef.current = false;
+    startXRef.current = e.pageX - scrollRef.current.offsetLeft;
+    scrollLeftRef.current = scrollRef.current.scrollLeft;
     setIsPaused(true);
-    event.currentTarget.setPointerCapture(event.pointerId);
   };
 
-  const handleDesktopPointerMove = (
-    event: React.PointerEvent<HTMLDivElement>,
-  ) => {
-    if (!desktopDragRef.current.active) return;
-
-    const delta = event.clientX - desktopDragRef.current.startX;
-
-    if (Math.abs(delta) > DESKTOP_DRAG_THRESHOLD_PX) {
-      suppressClickRef.current = true;
+  const handleMouseMove = (e: React.MouseEvent<HTMLDivElement>) => {
+    if (!isMouseDownRef.current || !scrollRef.current) return;
+    e.preventDefault();
+    const x = e.pageX - scrollRef.current.offsetLeft;
+    const walk = (x - startXRef.current) * 1.5; // Scroll speed factor
+    if (Math.abs(walk) > 5) {
+      hasDraggedRef.current = true;
     }
-
-    setDragOffsetPx(delta);
+    scrollRef.current.scrollLeft = scrollLeftRef.current - walk;
   };
 
-  const finishDesktopDrag = (event: React.PointerEvent<HTMLDivElement>) => {
-    if (!desktopDragRef.current.active) return;
-
-    const delta = event.clientX - desktopDragRef.current.startX;
-    const didDrag = suppressClickRef.current;
-
-    desktopDragRef.current.active = false;
-    setIsDraggingDesktop(false);
-
-    if (didDrag && desktopStepPx > 0) {
-      const maxOffset = Math.max(0, (totalPages - 1) * desktopStepPx);
-      const nextOffset = Math.max(
-        0,
-        Math.min(maxOffset, currentPage * desktopStepPx - delta),
-      );
-      const nextPage = Math.round(nextOffset / desktopStepPx);
-
-      setCurrentPage(nextPage);
-    }
-
-    setDragOffsetPx(0);
+  const handleMouseUpOrLeave = () => {
+    isMouseDownRef.current = false;
     setIsPaused(false);
-
-    if (event.currentTarget.hasPointerCapture(event.pointerId)) {
-      event.currentTarget.releasePointerCapture(event.pointerId);
-    }
   };
 
-  const handleDesktopClickCapture = (
-    event: React.MouseEvent<HTMLDivElement>,
-  ) => {
-    if (!suppressClickRef.current) return;
-
-    event.preventDefault();
-    event.stopPropagation();
-    suppressClickRef.current = false;
+  const handleClickCapture = (e: React.MouseEvent<HTMLDivElement>) => {
+    if (hasDraggedRef.current) {
+      e.preventDefault();
+      e.stopPropagation();
+      hasDraggedRef.current = false;
+    }
   };
 
   const showExpandButton =
@@ -298,9 +261,6 @@ export default function LatestUpdates({
   if (!sourcePosts.length) {
     return <NoDataMessage />;
   }
-
-  const pauseCarousel = () => setIsPaused(true);
-  const resumeCarousel = () => setIsPaused(false);
 
   const renderCarouselDots = () =>
     useCarousel && totalPages > 1 ? (
@@ -333,59 +293,40 @@ export default function LatestUpdates({
       <SectionHeading title={title} />
 
       <div
-        onMouseEnter={useCarousel ? pauseCarousel : undefined}
-        onMouseLeave={useCarousel ? resumeCarousel : undefined}
-        onTouchStart={useCarousel ? pauseCarousel : undefined}
-        onTouchEnd={useCarousel ? resumeCarousel : undefined}
-        onTouchCancel={useCarousel ? resumeCarousel : undefined}
+        onMouseEnter={() => setIsPaused(true)}
+        onMouseLeave={() => {
+          setIsPaused(false);
+          handleMouseUpOrLeave();
+        }}
+        onTouchStart={() => setIsPaused(true)}
+        onTouchEnd={() => setIsPaused(false)}
       >
         {useCarousel ? (
           <>
-            {/* Mobile swipe: all home-selected cards */}
-            <div className="md:hidden w-full overflow-hidden">
+            <div className="w-full overflow-hidden">
               <div
-                ref={mobileScrollRef}
-                className="flex flex-nowrap gap-4 overflow-x-auto snap-x snap-mandatory [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden"
+                ref={scrollRef}
+                onMouseDown={handleMouseDown}
+                onMouseMove={handleMouseMove}
+                onMouseUp={handleMouseUpOrLeave}
+                onClickCapture={handleClickCapture}
+                className={cn(
+                  "flex flex-nowrap overflow-x-auto snap-x snap-mandatory select-none cursor-grab active:cursor-grabbing [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden",
+                  isMobile ? "gap-4" : "gap-5",
+                )}
               >
                 {displayPosts.map((post) => (
                   <div
                     key={post.id}
                     data-update-slide
-                    className="w-[calc((100%-1rem)/1.22)] max-w-[380px] shrink-0 snap-start"
-                  >
-                    <LatestUpdateCard post={post} />
-                  </div>
-                ))}
-              </div>
-            </div>
-
-            {/* Desktop swipe: 3 cards visible, drag to browse all */}
-            <div
-              ref={desktopViewportRef}
-              className="hidden md:block w-full overflow-hidden"
-              onPointerDown={handleDesktopPointerDown}
-              onPointerMove={handleDesktopPointerMove}
-              onPointerUp={finishDesktopDrag}
-              onPointerCancel={finishDesktopDrag}
-              onClickCapture={handleDesktopClickCapture}
-            >
-              <div
-                className={cn(
-                  "flex gap-5 will-change-transform",
-                  isDraggingDesktop
-                    ? "transition-none"
-                    : "transition-transform duration-500 ease-in-out",
-                )}
-                style={{
-                  transform: `translate3d(-${getDesktopTranslatePx()}px, 0, 0)`,
-                }}
-              >
-                {displayPosts.map((post) => (
-                  <div
-                    key={post.id}
-                    className="shrink-0"
+                    className={cn(
+                      "shrink-0 snap-start",
+                      isMobile
+                        ? "w-[calc((100%-1rem)/1.22)] max-w-[380px]"
+                        : "",
+                    )}
                     style={
-                      desktopCardWidthPx
+                      !isMobile && desktopCardWidthPx
                         ? { width: `${desktopCardWidthPx}px` }
                         : undefined
                     }
