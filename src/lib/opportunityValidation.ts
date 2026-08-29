@@ -2,6 +2,7 @@ import { z } from "zod";
 
 import {
   blocksToPlainContent,
+  isTextBlockEmpty,
   legacyContentToBlocks,
   type OpportunityContentBlock,
 } from "@/constant/opportunityContentBlocks";
@@ -9,7 +10,9 @@ import {
 export const opportunityContentBlockSchema = z.discriminatedUnion("type", [
   z.object({
     type: z.literal("text"),
-    body: z.string().min(1),
+    body: z
+      .string()
+      .refine((body) => !isTextBlockEmpty(body), "Text is required"),
   }),
   z.object({
     type: z.literal("image"),
@@ -19,6 +22,11 @@ export const opportunityContentBlockSchema = z.discriminatedUnion("type", [
   z.object({
     type: z.literal("video"),
     url: z.string().min(1),
+    caption: z.string().optional(),
+  }),
+  z.object({
+    type: z.literal("slider"),
+    images: z.array(z.string().min(1)).min(1),
     caption: z.string().optional(),
   }),
 ]);
@@ -53,6 +61,10 @@ export const opportunityWriteSchema = z
     applicationUrl: z.string().optional().nullable(),
     resourceProvider: z.string().optional().nullable(),
     mainSource: z.string().optional().nullable(),
+    opportunitySource: z.enum([
+      "Change Makers of the World",
+      "External Organization",
+    ]),
     postedDate: z.string().optional().nullable(),
     published: z.boolean().optional(),
   })

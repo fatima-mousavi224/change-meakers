@@ -5,6 +5,10 @@ import {
   type UpdateListResponse,
   type UpdateSort,
 } from "@/constant/updatesListing";
+import {
+  ensureLegacyPostsPublished,
+  publishedPostWhere,
+} from "@/lib/postPublishedFilter";
 import prisma from "@/lib/prismaDB";
 
 type GetUpdatesParams = {
@@ -23,19 +27,33 @@ function stripHtml(value: string) {
     .trim();
 }
 
-export function buildCategoryFilter(category: string) {
+export async function buildCategoryFilter(category: string) {
   if (category === "All Updates") {
     return {};
   }
 
   const titles = CATEGORY_TITLE_ALIASES[category] ?? [category];
+  const matches = await prisma.category.findMany({
+    where: { title: { in: titles } },
+    select: { id: true },
+  });
+  const ids = matches.map((item) => item.id);
+
+  if (!ids.length) {
+    return {
+      Category: {
+        is: {
+          title: { in: titles },
+        },
+      },
+    };
+  }
 
   return {
-    Category: {
-      is: {
-        title: { in: titles },
-      },
-    },
+    OR: [
+      { categoryId: { in: ids } },
+      { categoryIds: { hasSome: ids } },
+    ],
   };
 }
 
@@ -77,22 +95,27 @@ export async function getUpdates({
   category = "All Updates",
   sort = "recent",
 }: GetUpdatesParams = {}): Promise<UpdateListResponse> {
+  await ensureLegacyPostsPublished();
+
+  const categoryFilter = await buildCategoryFilter(category);
+  const searchFilter = search
+    ? {
+        OR: [
+          { title: { contains: search } },
+          { description: { contains: search } },
+        ],
+      }
+    : {};
   const where = {
-    ...buildCategoryFilter(category),
-    ...(search
-      ? {
-          OR: [
-            { title: { contains: search } },
-            { description: { contains: search } },
-          ],
-        }
-      : {}),
+    AND: [publishedPostWhere, categoryFilter, searchFilter].filter(
+      (part) => Object.keys(part).length > 0
+    ),
   };
 
   const orderBy =
     sort === "oldest"
-      ? { createdAt: "asc" as const }
-      : { createdAt: "desc" as const };
+      ? [{ postDate: "asc" as const }, { createdAt: "asc" as const }]
+      : [{ postDate: "desc" as const }, { createdAt: "desc" as const }];
 
   const [total, items] = await Promise.all([
     prisma.post.count({ where }),

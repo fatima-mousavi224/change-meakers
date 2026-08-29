@@ -11,6 +11,7 @@ import NavBar from "../../components/navbar/NavBar";
 import { Toaster } from "react-hot-toast";
 
 import { siteConfig } from "@/constant/config";
+import { buildHomeShareMetadata } from "@/lib/shareMetadata";
 
 const plusJakartaSans = Plus_Jakarta_Sans({
   weight: ["300", "400", "500", "600", "700"],
@@ -32,21 +33,9 @@ export const metadata: Metadata = {
     apple: "/favicon/apple-touch-icon.png",
   },
   manifest: `/favicon/site.webmanifest`,
-  openGraph: {
-    url: `${siteConfig.url}/images/og.jpg`,
-    title: siteConfig.title,
-    description: siteConfig.description,
-    siteName: siteConfig.title,
-    images: [`${siteConfig.url}/images/og.jpg`],
-    type: "website",
-    locale: "en_US",
-  },
-  twitter: {
-    card: "summary_large_image",
-    title: siteConfig.title,
-    description: siteConfig.description,
-    images: [`${siteConfig.url}/images/og.jpg`],
-  },
+  alternates: { canonical: siteConfig.url },
+  openGraph: buildHomeShareMetadata().openGraph,
+  twitter: buildHomeShareMetadata().twitter,
   authors: [
     {
       name: "MarsCoders",

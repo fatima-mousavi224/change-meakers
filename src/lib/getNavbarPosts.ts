@@ -1,4 +1,8 @@
 import prisma from "@/lib/prismaDB";
+import {
+  ensureLegacyPostsPublished,
+  publishedPostWhere,
+} from "@/lib/postPublishedFilter";
 import type { Post } from "@/types/database";
 
 const NAVBAR_POSTS_TIMEOUT_MS = 5000;
@@ -27,8 +31,14 @@ export async function getNavbarPosts(): Promise<Post[]> {
 
   try {
     const posts = await withTimeout(
-      prisma.post.findMany({
-        select: {
+      (async () => {
+        await ensureLegacyPostsPublished();
+
+        return prisma.post.findMany({
+          where: {
+            ...publishedPostWhere,
+          },
+          select: {
           id: true,
           title: true,
           description: true,
@@ -38,15 +48,15 @@ export async function getNavbarPosts(): Promise<Post[]> {
           postImages: true,
           postDate: true,
           showInHome: true,
+          published: true,
           createdAt: true,
           updatedAt: true,
         },
-        orderBy: {
-          postDate: "desc",
-        },
+        orderBy: [{ postDate: "desc" }, { createdAt: "desc" }],
         take: 50,
-      }),
-      []
+        });
+      })(),
+      [],
     );
 
     return posts as Post[];

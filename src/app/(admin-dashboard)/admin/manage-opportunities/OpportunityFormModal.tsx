@@ -4,9 +4,14 @@ import LinearWithValueLabel from "@/components/common/LinearProgressWithLabel";
 import {
   OPPORTUNITY_CATEGORIES,
   OPPORTUNITY_LOCATIONS,
+  OPPORTUNITY_SOURCES,
+  OPPORTUNITY_SOURCE_CMW,
 } from "@/constant/opportunities";
 import type { OpportunityContentBlock } from "@/constant/opportunityContentBlocks";
-import { htmlContentToBlocks } from "@/constant/opportunityContentBlocks";
+import {
+  htmlContentToBlocks,
+  normalizeTextBlockBody,
+} from "@/constant/opportunityContentBlocks";
 import { formatDate } from "@/utilities/formatDatetoMMYYDDD";
 import { Dialog, DialogBackdrop, DialogPanel } from "@headlessui/react";
 import { PhotoIcon } from "@heroicons/react/24/outline";
@@ -174,6 +179,7 @@ export default function OpportunityFormModal({
           applicationUrl: "",
           resourceProvider: "",
           mainSource: "",
+          opportunitySource: OPPORTUNITY_SOURCE_CMW,
           published: true,
         });
         resetImages();
@@ -200,6 +206,8 @@ export default function OpportunityFormModal({
           applicationUrl: data.applicationUrl || "",
           resourceProvider: data.resourceProvider || "",
           mainSource: data.mainSource || "",
+          opportunitySource:
+            data.opportunitySource || OPPORTUNITY_SOURCE_CMW,
           published: Boolean(data.published),
         });
 
@@ -281,7 +289,7 @@ export default function OpportunityFormModal({
     for (let index = 0; index < blocks.length; index += 1) {
       const block = blocks[index];
       if (block.type === "text") {
-        const body = block.body.trim();
+        const body = normalizeTextBlockBody(block.body);
         if (body) {
           resolved.push({ type: "text", body });
         }
@@ -312,6 +320,43 @@ export default function OpportunityFormModal({
         resolved.push({
           type: "image",
           src,
+          caption: block.caption.trim() || undefined,
+        });
+        continue;
+      }
+
+      if (block.type === "slider") {
+        if (block.slides.some((slide) => slide.isUploading)) {
+          throw new Error("Please wait for all slider photos to finish uploading");
+        }
+
+        const images: string[] = [];
+
+        for (const slide of block.slides) {
+          let src = slide.src.trim();
+
+          if (!src && slide.file) {
+            setLoading(true);
+            src = await uploadCardImage(slide.file);
+            setLoading(false);
+          }
+
+          if (!src) {
+            src = resolveStoredImageUrl(slide.preview, slide.src) || "";
+          }
+
+          if (src) {
+            images.push(src);
+          }
+        }
+
+        if (!images.length) {
+          throw new Error(`Slider block ${index + 1} needs at least one photo`);
+        }
+
+        resolved.push({
+          type: "slider",
+          images,
           caption: block.caption.trim() || undefined,
         });
         continue;
@@ -358,7 +403,7 @@ export default function OpportunityFormModal({
         await resolveContentBlocksForSubmit(contentBlocks);
 
       if (!resolvedContentBlocks.length) {
-        toast.error("Add at least one text, image, or video block");
+        toast.error("Add at least one text, image, slider, or video block");
         return;
       }
 
@@ -375,6 +420,7 @@ export default function OpportunityFormModal({
         applicationUrl: formData.applicationUrl || null,
         resourceProvider: formData.resourceProvider || null,
         mainSource: formData.mainSource || null,
+        opportunitySource: formData.opportunitySource,
         published: Boolean(formData.published),
       };
 
@@ -521,6 +567,22 @@ export default function OpportunityFormModal({
                   onChange={setContentBlocks}
                   onUploadImage={uploadBlockImage}
                 />
+
+                <div>
+                  <label className="block text-sm font-medium text-gray-700">
+                    Opportunity Source
+                  </label>
+                  <select
+                    {...register("opportunitySource", { required: true })}
+                    className="mt-1 w-full rounded-md border border-gray-300 px-3 py-2"
+                  >
+                    {OPPORTUNITY_SOURCES.map((source) => (
+                      <option key={source} value={source}>
+                        {source}
+                      </option>
+                    ))}
+                  </select>
+                </div>
 
                 <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
                   <div>

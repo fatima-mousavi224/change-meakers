@@ -16,7 +16,7 @@ export default function ProgramCategoryNav({
   return (
     <nav
       aria-label="Program categories"
-      className="grid grid-cols-3 gap-2 sm:gap-3 lg:w-[300px] lg:shrink-0 lg:grid-cols-1 lg:gap-4"
+      className="grid grid-cols-3 gap-2 sm:gap-3 lg:sticky lg:top-6 lg:z-10 lg:w-[300px] lg:shrink-0 lg:self-start lg:grid-cols-1 lg:gap-4"
     >
       {PROGRAM_CATEGORIES.map((category) => {
         const Icon = category.icon;

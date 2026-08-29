@@ -1,6 +1,8 @@
 import type { UpdateListItem } from "@/constant/updatesListing";
+import { dariPashtoFontClassName } from "@/lib/dariPashtoFont";
 import { buildUpdateDetailHref } from "@/utilities/updateDetailHref";
 import { cn } from "@/utilities/cn";
+import { getTextDirection } from "@/utilities/textDirection";
 import { CalendarIcon } from "@heroicons/react/24/outline";
 import Image from "next/image";
 import Link from "next/link";
@@ -52,6 +54,8 @@ export default function UpdateListingCard({
 }: UpdateListingCardProps) {
   const imageSrc = update.image?.trim() || FALLBACK_IMAGE;
   const isRemoteImage = imageSrc.startsWith("http");
+  const titleDirection = getTextDirection(update.title);
+  const excerptDirection = getTextDirection(update.excerpt);
 
   if (layout === "vertical") {
     return (
@@ -73,10 +77,28 @@ export default function UpdateListingCard({
         <div className="flex flex-col gap-4 p-4">
           <div className="space-y-[7px]">
             <CategoryBadge label={update.category} />
-            <h3 className="line-clamp-2 font-plusJakartaSans text-[16px] font-semibold leading-[1.4] text-[#252525]">
+            <h3
+              dir={titleDirection}
+              lang={titleDirection === "rtl" ? "fa" : undefined}
+              className={cn(
+                "line-clamp-2 text-[16px] font-semibold leading-[1.5] text-[#252525]",
+                titleDirection === "rtl"
+                  ? cn(dariPashtoFontClassName, "text-right")
+                  : "font-plusJakartaSans leading-[1.4]",
+              )}
+            >
               {update.title}
             </h3>
-            <p className="line-clamp-2 font-plusJakartaSans text-[13px] text-[#8A8A8A]">
+            <p
+              dir={excerptDirection}
+              lang={excerptDirection === "rtl" ? "fa" : undefined}
+              className={cn(
+                "line-clamp-2 text-[13px] text-[#8A8A8A]",
+                excerptDirection === "rtl"
+                  ? cn(dariPashtoFontClassName, "text-right leading-[1.7]")
+                  : "font-plusJakartaSans",
+              )}
+            >
               {update.excerpt}
             </p>
           </div>
@@ -105,10 +127,28 @@ export default function UpdateListingCard({
       <div className="flex min-w-0 flex-1 flex-col justify-between gap-6 py-[8px] pl-[24px] pr-[8px]">
         <div className="min-w-0">
           <CategoryBadge label={update.category} />
-          <h3 className="mt-[13px] line-clamp-3 max-w-[620px] font-plusJakartaSans text-[20px] font-semibold leading-[1.45] text-[#252525]">
+          <h3
+            dir={titleDirection}
+            lang={titleDirection === "rtl" ? "fa" : undefined}
+            className={cn(
+              "mt-[13px] line-clamp-3 max-w-[620px] text-[20px] font-semibold text-[#252525]",
+              titleDirection === "rtl"
+                ? cn(dariPashtoFontClassName, "text-right leading-[1.65]")
+                : "font-plusJakartaSans leading-[1.45]",
+            )}
+          >
             {update.title}
           </h3>
-          <p className="mt-[11px] line-clamp-2 font-plusJakartaSans text-[16px] font-normal text-[#8A8A8A]">
+          <p
+            dir={excerptDirection}
+            lang={excerptDirection === "rtl" ? "fa" : undefined}
+            className={cn(
+              "mt-[11px] line-clamp-2 text-[16px] font-normal text-[#8A8A8A]",
+              excerptDirection === "rtl"
+                ? cn(dariPashtoFontClassName, "text-right leading-[1.75]")
+                : "font-plusJakartaSans",
+            )}
+          >
             {update.excerpt}
           </p>
         </div>

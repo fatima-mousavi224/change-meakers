@@ -9,15 +9,9 @@ import dynamic from "next/dynamic";
 import "react-quill/dist/quill.snow.css";
 import Image from "next/image";
 import { useRouter } from "next/navigation";
-import {
-  getStorage,
-  ref,
-  uploadBytesResumable,
-  getDownloadURL,
-} from "firebase/storage";
-import firebaseApp from "@/lib/firebase";
 import toast from "react-hot-toast";
 import axios from "axios";
+import { uploadCardImage } from "lib/uploadCardImage";
 import Skeleton from "react-loading-skeleton";
 import "react-loading-skeleton/dist/skeleton.css";
 import LinearWithValueLabel from "@/components/common/LinearProgressWithLabel";
@@ -165,16 +159,12 @@ export default function ImpactFormModal({
 
   const validateFile = (file: File): boolean => {
     const validTypes = ["image/jpeg", "image/jpg", "image/png", "image/gif", "image/webp"];
-    const maxSize = 10 * 1024 * 1024; // 10MB
 
     if (!validTypes.includes(file.type)) {
       toast.error(`Invalid file type: ${file.type}. Only JPG, PNG, GIF, or WebP files are allowed`);
       return false;
     }
-    if (file.size > maxSize) {
-      toast.error(`File size (${(file.size / 1024 / 1024).toFixed(2)}MB) exceeds 10MB limit`);
-      return false;
-    }
+
     return true;
   };
 
@@ -182,29 +172,18 @@ export default function ImpactFormModal({
     if (!file || !file.name) {
       throw new Error(`Invalid file for ${fieldName}`);
     }
-    const storage = getStorage(firebaseApp);
-    const extension = file.name.split(".").pop() || "jpg";
-    const fileName = `${fieldName}_${new Date().getTime()}.${extension}`;
-    const storageRef = ref(storage, `impacts/${fileName}`);
-    const uploadTask = uploadBytesResumable(storageRef, file);
 
-    return new Promise((resolve, reject) => {
-      uploadTask.on(
-        "state_changed",
-        (snapshot) => {
-          const progress = (snapshot.bytesTransferred / snapshot.totalBytes) * 100;
-          setProgress(progress);
-        },
-        (error) => {
-          toast.error(`Failed to upload ${fieldName}: ${error.message}`);
-          reject(error);
-        },
-        async () => {
-          const downloadURL = await getDownloadURL(uploadTask.snapshot.ref);
-          resolve(downloadURL);
-        }
-      );
-    });
+    setProgress(30);
+    try {
+      const url = await uploadCardImage(file, `impacts/${fieldName}`);
+      setProgress(100);
+      return url;
+    } catch (error) {
+      const message =
+        error instanceof Error ? error.message : `Failed to upload ${fieldName}`;
+      toast.error(message);
+      throw error;
+    }
   };
 
   const onSubmit: SubmitHandler<FormData> = async (data) => {
@@ -528,7 +507,7 @@ export default function ImpactFormModal({
                       {isSubmitting && progress > 0 && (
                         <LinearWithValueLabel isLoading={isLoading} progress={progress} />
                       )}
-                      <p className="text-xs/5 text-gray-600">PNG, JPG, GIF up to 10MB</p>
+                      <p className="text-xs/5 text-gray-600">PNG, JPG, GIF, or WebP</p>
                     </div>
                   </div>
                   {errors.authorPhoto && (
@@ -593,7 +572,7 @@ export default function ImpactFormModal({
                       {isSubmitting && progress > 0 && (
                         <LinearWithValueLabel isLoading={isLoading} progress={progress} />
                       )}
-                      <p className="text-xs/5 text-gray-600">PNG, JPG, GIF up to 10MB</p>
+                      <p className="text-xs/5 text-gray-600">PNG, JPG, GIF, or WebP</p>
                     </div>
                   </div>
                   {errors.coverPhoto && (
@@ -667,7 +646,7 @@ export default function ImpactFormModal({
                       {isSubmitting && progress > 0 && (
                         <LinearWithValueLabel isLoading={isLoading} progress={progress} />
                       )}
-                      <p className="text-xs/5 text-gray-600">PNG, JPG, GIF up to 10MB</p>
+                      <p className="text-xs/5 text-gray-600">PNG, JPG, GIF, or WebP</p>
                     </div>
                   </div>
                   {errors.galleryPhoto && (

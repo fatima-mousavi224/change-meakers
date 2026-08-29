@@ -10,6 +10,10 @@ import {
   isObjectId,
   isPublicCode,
 } from "@/lib/contentSlug";
+import {
+  ensureLegacyPostsPublished,
+  publishedPostWhere,
+} from "@/lib/postPublishedFilter";
 import prisma from "@/lib/prismaDB";
 
 function stripHtml(value: string) {
@@ -136,23 +140,29 @@ export async function getUpdateById(id: string): Promise<UpdateDetailItem | null
   return serializeUpdate({ ...post, shortId }, contentBlocks);
 }
 
-async function findPostByParam(param: string) {
+async function findPostByParam(param: string, publishedOnly = true) {
+  if (publishedOnly) {
+    await ensureLegacyPostsPublished();
+  }
+
+  const publishedFilter = publishedOnly ? publishedPostWhere : {};
+
   if (isObjectId(param)) {
-    return prisma.post.findUnique({
-      where: { id: param },
+    return prisma.post.findFirst({
+      where: { id: param, ...publishedFilter },
       include: { Category: true },
     });
   }
 
   if (isNumericShortId(param) || isPublicCode(param)) {
     return prisma.post.findFirst({
-      where: { shortId: param },
+      where: { shortId: param, ...publishedFilter },
       include: { Category: true },
     });
   }
 
-  return prisma.post.findUnique({
-    where: { slug: param },
+  return prisma.post.findFirst({
+    where: { slug: param, ...publishedFilter },
     include: { Category: true },
   });
 }

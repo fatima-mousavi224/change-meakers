@@ -7,10 +7,14 @@ import GetInvolved from "@/components/home/get-involved/GetInvolved";
 import LatestUpdates from "@/components/home/latest-updates/LatestUpdates";
 import OurPartners from "@/components/home/our-partners/OurPartners";
 import { getLatestPosts } from "@/lib/getLatestPosts";
+import { buildHomeShareMetadata } from "@/lib/shareMetadata";
 import "@/lib/env";
+import type { Metadata } from "next";
+
+export const metadata: Metadata = buildHomeShareMetadata();
 
 export default async function HomePage() {
-  const posts = await getLatestPosts(3);
+  const posts = await getLatestPosts();
 
   return (
     <main>
@@ -25,9 +29,11 @@ export default async function HomePage() {
         <ScrollReveal delay={0.05}>
           <GetInvolved />
         </ScrollReveal>
-        <ScrollReveal delay={0.05}>
-          <LatestUpdates posts={posts} />
-        </ScrollReveal>
+        {posts.length > 0 ? (
+          <ScrollReveal delay={0.05}>
+            <LatestUpdates posts={posts} />
+          </ScrollReveal>
+        ) : null}
         <ScrollReveal delay={0.05}>
           <OurPartners />
         </ScrollReveal>

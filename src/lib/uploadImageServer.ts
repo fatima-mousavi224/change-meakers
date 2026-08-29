@@ -2,9 +2,9 @@ import { put } from "@vercel/blob";
 import { mkdir, writeFile } from "fs/promises";
 import path from "path";
 
+import { backupImageToGoogleDrive } from "@/lib/googleDriveBackup";
 import sharp from "sharp";
 
-const MAX_FILE_SIZE = 10 * 1024 * 1024;
 const ALLOWED_TYPES = new Set([
   "image/jpeg",
   "image/jpg",
@@ -35,15 +35,11 @@ function inferMimeType(file: File) {
     case "gif":
       return "image/gif";
     default:
-      return file.type || "";
+      return file.type || "application/octet-stream";
   }
 }
 
 async function optimizeImage(file: File) {
-  if (file.size > MAX_FILE_SIZE) {
-    throw new Error("File exceeds 10MB limit");
-  }
-
   const mimeType = inferMimeType(file);
 
   if (!ALLOWED_TYPES.has(mimeType)) {
@@ -56,12 +52,12 @@ async function optimizeImage(file: File) {
     const optimized = await sharp(buffer)
       .rotate()
       .resize({
-        width: 1920,
-        height: 1920,
+        width: 3840,
+        height: 3840,
         fit: "inside",
         withoutEnlargement: true,
       })
-      .webp({ quality: 82 })
+      .webp({ quality: 88 })
       .toBuffer();
 
     return optimized;
@@ -75,6 +71,15 @@ async function optimizeImage(file: File) {
 
 function getBlobAccess(): "public" | "private" {
   return process.env.BLOB_ACCESS === "private" ? "private" : "public";
+}
+
+/**
+ * Production (owner Vercel project): Blob store connected to the project — no token needed.
+ * Local dev: optional BLOB_READ_WRITE_TOKEN from the owner's store for real uploads.
+ */
+function canUseVercelBlob(): boolean {
+  if (process.env.BLOB_READ_WRITE_TOKEN) return true;
+  return process.env.VERCEL === "1" && Boolean(process.env.BLOB_STORE_ID);
 }
 
 async function saveToBlob(
@@ -104,17 +109,53 @@ async function saveToLocalDisk(
   return `/uploads/${safeFolder}/${fileName}`;
 }
 
+async function mirrorToBackupStorage(
+  optimized: Buffer,
+  safeFolder: string,
+  fileName: string,
+) {
+  try {
+    const backupUrl = await backupImageToGoogleDrive(
+      optimized,
+      safeFolder,
+      fileName,
+    );
+    if (backupUrl) {
+      console.info("Image backed up to Google Drive:", backupUrl);
+    }
+  } catch (error) {
+    console.error("Google Drive backup failed (primary upload succeeded):", error);
+  }
+}
+
 export async function saveUploadedImage(
   file: File,
   folder = "uploads"
 ): Promise<string> {
-  const optimized = await optimizeImage(file);
   const safeFolder = sanitizeFolder(folder);
+  const mimeType = inferMimeType(file);
   const fileName = `${Date.now()}-${Math.random().toString(36).slice(2)}.webp`;
 
-  if (process.env.BLOB_READ_WRITE_TOKEN) {
-    return saveToBlob(optimized, safeFolder, fileName);
+  if (!ALLOWED_TYPES.has(mimeType)) {
+    throw new Error("Invalid file type. Use JPG, PNG, WEBP, or GIF.");
   }
 
-  return saveToLocalDisk(optimized, safeFolder, fileName);
+  const optimized = await optimizeImage(file);
+
+  if (canUseVercelBlob()) {
+    const primaryUrl = await saveToBlob(optimized, safeFolder, fileName);
+    void mirrorToBackupStorage(optimized, safeFolder, fileName);
+    return primaryUrl;
+  }
+
+  if (process.env.VERCEL === "1") {
+    throw new Error(
+      "Image upload needs a Public Vercel Blob store on this project. In the owner Vercel account: open the cmworld.org project → Storage → Create Blob store (Public) → connect it → redeploy production."
+    );
+  }
+
+  // Local dev only — production always uses Vercel Blob (see canUseVercelBlob).
+  const primaryUrl = await saveToLocalDisk(optimized, safeFolder, fileName);
+  void mirrorToBackupStorage(optimized, safeFolder, fileName);
+  return primaryUrl;
 }

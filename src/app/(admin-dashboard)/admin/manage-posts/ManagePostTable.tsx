@@ -16,7 +16,33 @@ import type { UpdateFormCategory } from "@/lib/updateCategories";
 
 type PostWithCategory = Post & {
   Category: { id: string; title: string } | null;
+  categoryIds?: string[];
 };
+
+function postCategoryLabels(
+  post: PostWithCategory,
+  categories: UpdateFormCategory[],
+) {
+  const ids =
+    post.categoryIds?.length > 0
+      ? post.categoryIds
+      : post.categoryId
+        ? [post.categoryId]
+        : [];
+  const titles = ids
+    .map(
+      (id) =>
+        categories.find((category) => category.id === id)?.title ??
+        (post.Category?.id === id ? post.Category.title : null),
+    )
+    .filter((title): title is string => Boolean(title));
+
+  if (titles.length) {
+    return [...new Set(titles)].join(", ");
+  }
+
+  return post.Category?.title ?? "Updates";
+}
 
 interface ManagePostTableProps {
   posts: PostWithCategory[];
@@ -39,8 +65,8 @@ export default function ManagePostTable({
 
     if (sort === "Date") {
       items = items.sort((a, b) => {
-        const dateA = a.postDate ? new Date(a.postDate).getTime() : 0;
-        const dateB = b.postDate ? new Date(b.postDate).getTime() : 0;
+        const dateA = new Date(a.postDate ?? a.createdAt).getTime();
+        const dateB = new Date(b.postDate ?? b.createdAt).getTime();
         return dateB - dateA;
       });
     } else if (sort === "Title") {
@@ -148,6 +174,9 @@ export default function ManagePostTable({
                       <th className="px-3 py-3.5 text-left text-sm font-semibold text-gray-900">
                         Home
                       </th>
+                      <th className="px-3 py-3.5 text-left text-sm font-semibold text-gray-900">
+                        Status
+                      </th>
                       <th className="relative py-3.5 pl-3 pr-4 rounded-tr-xl rounded-br-xl text-sm font-semibold">
                         Actions
                       </th>
@@ -171,7 +200,7 @@ export default function ManagePostTable({
                           </div>
                         </td>
                         <td className="whitespace-nowrap px-3 py-4 text-sm text-gray-500">
-                          {truncateText(post.Category?.title ?? "Updates", 24)}
+                          {truncateText(postCategoryLabels(post, categories), 40)}
                         </td>
                         <td className="whitespace-nowrap px-3 py-4 text-sm text-gray-500">
                           {post.author}
@@ -190,6 +219,17 @@ export default function ManagePostTable({
                             }`}
                           >
                             {post.showInHome ? "Yes" : "No"}
+                          </span>
+                        </td>
+                        <td className="whitespace-nowrap px-3 py-4 text-sm">
+                          <span
+                            className={`rounded-full px-2 py-1 text-xs font-medium ${
+                              post.published !== false
+                                ? "bg-green-100 text-green-700"
+                                : "bg-gray-100 text-gray-600"
+                            }`}
+                          >
+                            {post.published !== false ? "Published" : "Draft"}
                           </span>
                         </td>
                         <td className="relative whitespace-nowrap py-4 pl-3 pr-4 text-right text-sm font-medium flex gap-2">

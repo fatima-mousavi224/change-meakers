@@ -24,6 +24,8 @@ export async function GET(request: Request) {
     const search = searchParams.get("search") ?? "";
     const category = searchParams.get("category") ?? "All Opportunities";
     const location = searchParams.get("location") ?? "All Locations";
+    const opportunitySource =
+      searchParams.get("opportunitySource") ?? "All Opportunities";
     const sort = (searchParams.get("sort") ?? "recent") as OpportunitySort;
 
     const data = await getOpportunities({
@@ -32,6 +34,10 @@ export async function GET(request: Request) {
       search,
       category,
       location,
+      opportunitySource: opportunitySource as
+        | "All Opportunities"
+        | "Change Makers of the World"
+        | "External Organization",
       sort,
     });
 
@@ -81,6 +87,7 @@ export async function POST(request: Request) {
         applicationUrl: data.applicationUrl || null,
         resourceProvider: data.resourceProvider || null,
         mainSource: data.mainSource || null,
+        opportunitySource: data.opportunitySource,
         postedDate: data.postedDate ? new Date(data.postedDate) : null,
         published: data.published ?? true,
       },

@@ -1,8 +1,10 @@
 import {
   OPPORTUNITIES_PER_PAGE,
+  OPPORTUNITY_SOURCE_CMW,
   type OpportunityItem,
   type OpportunityListResponse,
   type OpportunitySort,
+  type OpportunitySourceFilter,
 } from "@/constant/opportunities";
 import {
   legacyContentToBlocks,
@@ -23,6 +25,7 @@ type GetOpportunitiesParams = {
   search?: string;
   category?: string;
   location?: string;
+  opportunitySource?: OpportunitySourceFilter;
   sort?: OpportunitySort;
 };
 
@@ -44,6 +47,7 @@ function serializeOpportunity(
     applicationUrl: string | null;
     resourceProvider: string | null;
     mainSource: string | null;
+    opportunitySource?: string | null;
     postedDate: Date | null;
     published: boolean;
     createdAt: Date;
@@ -73,6 +77,7 @@ function serializeOpportunity(
     applicationUrl: opportunity.applicationUrl,
     resourceProvider: opportunity.resourceProvider,
     mainSource: opportunity.mainSource,
+    opportunitySource: opportunity.opportunitySource ?? null,
     postedDate: opportunity.postedDate?.toISOString() ?? null,
     published: opportunity.published,
     createdAt: opportunity.createdAt.toISOString(),
@@ -114,36 +119,68 @@ async function resolveContentBlocks(
   return legacyContentToBlocks(content);
 }
 
+function getOpportunityOrderBy(sort: OpportunitySort) {
+  if (sort === "deadline") {
+    return { deadline: "asc" as const };
+  }
+
+  if (sort === "oldest") {
+    return [
+      { postedDate: "asc" as const },
+      { createdAt: "asc" as const },
+    ];
+  }
+
+  return [
+    { postedDate: "desc" as const },
+    { createdAt: "desc" as const },
+  ];
+}
+
 export async function getOpportunities({
   page = 1,
   limit = OPPORTUNITIES_PER_PAGE,
   search = "",
   category = "All Opportunities",
   location = "All Locations",
+  opportunitySource = "All Opportunities",
   sort = "recent",
 }: GetOpportunitiesParams = {}): Promise<OpportunityListResponse> {
+  const sourceFilter =
+    opportunitySource === "All Opportunities"
+      ? {}
+      : opportunitySource === OPPORTUNITY_SOURCE_CMW
+        ? {
+            OR: [
+              { opportunitySource: OPPORTUNITY_SOURCE_CMW },
+              { opportunitySource: null },
+              { opportunitySource: { isSet: false } },
+            ],
+          }
+        : { opportunitySource };
+
   const where = {
-    published: true,
-    ...(category !== "All Opportunities" ? { category } : {}),
-    ...(location !== "All Locations" ? { location } : {}),
-    ...(search
-      ? {
-          OR: [
-            { title: { contains: search } },
-            { excerpt: { contains: search } },
-            { content: { contains: search } },
-            { location: { contains: search } },
-          ],
-        }
-      : {}),
+    AND: [
+      { published: true },
+      ...(category !== "All Opportunities" ? [{ category }] : []),
+      ...(location !== "All Locations" ? [{ location }] : []),
+      ...(Object.keys(sourceFilter).length ? [sourceFilter] : []),
+      ...(search
+        ? [
+            {
+              OR: [
+                { title: { contains: search } },
+                { excerpt: { contains: search } },
+                { content: { contains: search } },
+                { location: { contains: search } },
+              ],
+            },
+          ]
+        : []),
+    ],
   };
 
-  const orderBy =
-    sort === "oldest"
-      ? { createdAt: "asc" as const }
-      : sort === "deadline"
-        ? { deadline: "asc" as const }
-        : { createdAt: "desc" as const };
+  const orderBy = getOpportunityOrderBy(sort);
 
   const [total, items] = await Promise.all([
     prisma.opportunity.count({ where }),
@@ -223,7 +260,7 @@ export async function getOpportunityByParam(param: string) {
 
 export async function getAllOpportunitiesForAdmin() {
   const items = await prisma.opportunity.findMany({
-    orderBy: { createdAt: "desc" },
+    orderBy: getOpportunityOrderBy("recent"),
   });
 
   return items.map((item) => serializeOpportunity(item));

@@ -54,7 +54,7 @@ model Session {
 model Post {
   id             String    @id @default(auto()) @map("_id") @db.ObjectId
   shortId        String?   @unique
-  slug           String?   @unique
+  slug           String?
   title          String
   excerpt        String?
   description    String
@@ -62,9 +62,11 @@ model Post {
   author         String
   authorImage    Image?
   categoryId     String?    @db.ObjectId
+  categoryIds    String[]   @default([]) @db.ObjectId
   postImages     Image[]
   postDate       DateTime?
   showInHome     Boolean   @default(false)
+  published      Boolean   @default(true)
   createdAt      DateTime  @default(now())
   updatedAt      DateTime  @updatedAt
   Category       Category?  @relation(fields: [categoryId], references: [id])
@@ -386,7 +388,7 @@ model Impact {
 model Opportunity {
   id               String    @id @default(auto()) @map("_id") @db.ObjectId
   shortId          String?   @unique
-  slug             String?   @unique
+  slug             String?
   title            String
   excerpt          String
   content          String
@@ -400,6 +402,7 @@ model Opportunity {
   applicationUrl   String?
   resourceProvider String?
   mainSource       String?
+  opportunitySource String?
   postedDate       DateTime?
   published        Boolean   @default(true)
   createdAt        DateTime  @default(now())

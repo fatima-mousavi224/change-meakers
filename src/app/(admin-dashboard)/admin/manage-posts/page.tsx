@@ -12,7 +12,7 @@ export const metadata: Metadata = {
 export default async function ManagePostsPage() {
   const posts = await prisma.post.findMany({
     include: { Category: true },
-    orderBy: { createdAt: "desc" },
+    orderBy: [{ postDate: "desc" }, { createdAt: "desc" }],
   });
   const categories = await getUpdateFormCategories();
 
